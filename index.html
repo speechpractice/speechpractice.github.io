@@ -617,27 +617,27 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
                 stand: "Stand tall and hold the back of a sturdy chair. March in place, lifting your knees and swinging your free arm.",
                 seat: "Sit tall near the front of a sturdy chair. March your feet, lifting one knee at a time, and swing your arms.",
                 tip: "Count out loud as you march. It is voice practice too." },
-    shoulders:{ name: "Shoulder rolls", short: "Loosen up", type: "reps", reps: 10,
+    shoulders:{ name: "Shoulder rolls", short: "Loosen up", type: "reps", reps: 10, auto: 40,
                 stand: "Stand tall, holding a chair if you like. Roll your shoulders up, back and down in slow circles.",
                 seat: "Sit tall. Roll your shoulders up, back and down in slow circles.",
                 tip: "Breathe slowly and keep it easy." },
-    reach:    { name: "Wide reaches", short: "Large, full movements", type: "reps", reps: 8,
+    reach:    { name: "Wide reaches", short: "Large, full movements", type: "reps", reps: 8, auto: 60,
                 stand: "Hold the chair with one hand. Reach the other arm up high, then out wide to the side. Do 8, then switch arms.",
                 seat: "Sit tall. Reach both arms up high, then open them wide to the sides, as far as feels comfortable.",
                 tip: "Make each movement as large as you comfortably can." },
-    sitstand: { name: "Sit to stand", short: "Leg strength", type: "reps", reps: 8,
+    sitstand: { name: "Sit to stand", short: "Leg strength", type: "reps", reps: 8, auto: 50,
                 stand: "Sit near the front of a sturdy chair with no wheels, feet flat. Lean forward, push through your legs and stand up tall. Sit down slowly. Use your hands if you need to.",
                 seat: "Sit tall with feet flat. Press your feet firmly into the floor as if you were about to stand. Hold for 3 seconds, then relax.",
                 tip: "Put the chair against a wall so it cannot slide." },
-    heels:    { name: "Heel raises", short: "Ankle and calf strength", type: "reps", reps: 10,
+    heels:    { name: "Heel raises", short: "Ankle and calf strength", type: "reps", reps: 10, auto: 40,
                 stand: "Hold the back of a sturdy chair or a counter with both hands. Rise up onto your toes, then lower slowly.",
                 seat: "Sit tall with feet flat. Lift both heels, lower them, then lift your toes. That is one.",
                 tip: "Keep holding on the whole time." },
-    knee:     { name: "Knee straightening", short: "Thigh strength", type: "reps", reps: 10,
+    knee:     { name: "Knee straightening", short: "Thigh strength", type: "reps", reps: 10, auto: 70,
                 stand: "Sit tall in a sturdy chair. Straighten one knee until your leg is out in front, hold for 2 seconds, and lower slowly. Do 10 with each leg.",
                 seat: "Sit tall in a sturdy chair. Straighten one knee until your leg is out in front, hold for 2 seconds, and lower slowly. Do 10 with each leg.",
                 tip: "Move slowly, both up and down." },
-    sidestep: { name: "Side steps", short: "Steady stepping", type: "reps", reps: 10,
+    sidestep: { name: "Side steps", short: "Steady stepping", type: "reps", reps: 10, auto: 45,
                 stand: "Hold a kitchen counter with both hands. Take 5 side steps one way, then 5 back. Keep your feet apart and stand tall.",
                 seat: "Sit tall. Slide one foot out to the side and back, then the other foot.",
                 tip: "Take wide, deliberate steps." },
@@ -891,8 +891,9 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
         <svg class="anim" id="mv-anim" viewBox="0 0 200 200" role="img" aria-label="${esc(m.name)}: animated example"></svg>
         <p style="font-size:1.15rem">${esc(how)}</p>
         <div class="timer" id="mv-clock">${m.type === "time" ? fmtSecs(m.secs) : m.reps + "<small> times</small>"}</div>
-        ${m.type === "time" ? `<button class="btn btn-teal btn-big" id="mv-start">Start the timer</button>` : ""}
-        <button class="btn ${m.type === "time" ? "btn-ghost" : "btn-teal btn-big"}" id="mv-done">Done</button>
+        ${autoOn() ? `<p class="muted" id="mv-phase" style="text-align:center"></p>` : m.type === "time" ? `<button class="btn btn-teal btn-big" id="mv-start">Start the timer</button>` : ""}
+        <button class="btn ${autoOn() || m.type !== "time" ? "btn-teal btn-big" : "btn-ghost"}" id="mv-done">${autoOn() ? "Done, next ›" : "Done"}</button>
+        ${autoOn() ? `<button class="btn btn-ghost" id="mv-pause">⏸ Pause</button>` : ""}
         <button class="btn btn-ghost" id="mv-hear">${t("hear")}</button>
         <p class="muted" style="text-align:center">${esc(m.tip)}</p>
         <p class="note" style="text-align:center">Stop if anything hurts or you feel dizzy or short of breath.</p>
@@ -926,6 +927,7 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
     };
     app.querySelector("#mv-done").onclick = () => finish(true);
     app.querySelector("#mv-skip").onclick = () => finish(false);
+    if (autoOn()) autoExercise("mv", m.type === "time" ? m.secs : m.auto, m.type === "reps" ? m.reps : 0, st.r === 0 ? m.name + ". " + how : m.name, finish);
     const stb = app.querySelector("#mv-start");
     if (stb) stb.onclick = () => {
       stb.disabled = true; wake();
@@ -947,6 +949,7 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
         ${S.coach !== false ? `<p class="coach good" aria-live="polite" id="cheer"></p>` : ""}
         <p class="muted">Sip some water. Take as long as you need.</p>
         <button class="btn btn-primary btn-big" id="mv-next">Next: ${esc(label)}</button>
+        ${autoOn() ? `<p class="muted" id="mv-auto"></p><button class="btn btn-ghost" id="mv-pause">⏸ Pause</button>` : ""}
         ${also ? `<button class="btn btn-ghost" id="mv-also">Also do it ${also.ver === "stand" ? "standing 🧍" : "seated 🪑"}</button>` : ""}
         <button class="btn btn-ghost" id="mv-stop">Stop for today</button>
       </div>`;
@@ -956,6 +959,7 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
     app.querySelector("#back").onclick = () => { mSession = null; home(); };
     centerStrip();
     app.querySelector("#mv-next").onclick = moveRun;
+    if (autoOn()) autoRest("mv", moveRun);
     app.querySelector("#mv-stop").onclick = () => { mSession = null; home(); };
   }
   function moveDoneScreen() {
@@ -979,16 +983,16 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
   // deliberate movements, a supported forearm, and calm breathing.
   const PROPS = { ball: "🎾 Soft ball or rolled-up socks", coins: "🪙 A few coins and a cup", bottle: "🧴 Small water bottle", paper: "✏️ Paper and a thick pen" };
   const HANDS = {
-    open:    { name: "Open wide, close tight", short: "Warm up the hands", type: "reps", reps: 10,
+    open:    { name: "Open wide, close tight", short: "Warm up the hands", type: "reps", reps: 10, auto: 30,
                text: "Rest your forearms on a table. Spread your fingers as wide as you can, then make a firm fist. Both hands together.",
                tip: "Make each movement big and deliberate." },
-    thumbs:  { name: "Thumb to fingertips", short: "Finger control", type: "reps", reps: 5,
+    thumbs:  { name: "Thumb to fingertips", short: "Finger control", type: "reps", reps: 5, auto: 50,
                text: "Touch your thumb to each fingertip in turn, from the first finger to the little finger and back. Then the other hand.",
                tip: "Slow and accurate beats fast." },
-    wrist:   { name: "Wrist turns", short: "Wrist movement", type: "reps", reps: 10,
+    wrist:   { name: "Wrist turns", short: "Wrist movement", type: "reps", reps: 10, auto: 50,
                text: "Rest your forearm on a table. Turn your palm up, then down. Then wave your hand slowly side to side. Then the other hand.",
                tip: "Keep your elbow still and close to your side." },
-    squeeze: { name: "Squeeze and hold", short: "Grip strength", type: "reps", reps: 10, prop: "ball",
+    squeeze: { name: "Squeeze and hold", short: "Grip strength", type: "reps", reps: 10, auto: 80, prop: "ball",
                text: "Hold a soft ball or rolled-up socks. Squeeze firmly for 3 seconds, then relax. Then the other hand.",
                alt: "Make a firm fist and hold it for 3 seconds, then relax and spread your fingers. Then the other hand.",
                tip: "Breathe out as you squeeze." },
@@ -996,11 +1000,11 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
                text: "Hold a coin between your thumb and first two fingers. Turn it over and over without putting it down. Switch hands halfway.",
                alt: "Rub your thumb slowly across each fingertip in turn, as if feeling a piece of cloth. Switch hands halfway.",
                tip: "If the coin drops, smile and pick it up. That is practice too." },
-    pickup:  { name: "Pick up and drop in", short: "Precise pinching", type: "reps", reps: 10, prop: "coins",
+    pickup:  { name: "Pick up and drop in", short: "Precise pinching", type: "reps", reps: 10, auto: 70, prop: "coins",
                text: "Spread a few coins on the table. Pick them up one at a time between your thumb and first finger, and drop each one into a cup. Then the other hand.",
                alt: "Pinch your thumb and first finger together firmly, then open wide. Then your thumb and middle finger, and so on. Then the other hand.",
                tip: "Rest your forearm on the table to steady your hand." },
-    lift:    { name: "Light wrist lifts", short: "Forearm strength", type: "reps", reps: 10, prop: "bottle",
+    lift:    { name: "Light wrist lifts", short: "Forearm strength", type: "reps", reps: 10, auto: 60, prop: "bottle",
                text: "Rest your forearm on a table with your hand over the edge, holding a small water bottle. Slowly lift your hand up, then lower it. Then the other hand.",
                alt: "Rest your forearm on a table with your hand over the edge, and make a fist. Slowly lift your hand up, then lower it. Then the other hand.",
                tip: "Go slowly on the way down too." },
@@ -1137,8 +1141,9 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
         <p style="font-size:1.15rem">${esc(how)}</p>
         ${h.prop && !hasProp(h) ? `<p class="note">No ${esc(PROPS[h.prop].replace(/^\S+\s/, "").toLowerCase())} needed for this version.</p>` : ""}
         <div class="timer" id="hd-clock">${h.type === "time" ? fmtSecs(h.secs) : h.reps + "<small> times</small>"}</div>
-        ${h.type === "time" ? `<button class="btn btn-teal btn-big" id="hd-start">Start the timer</button>` : ""}
-        <button class="btn ${h.type === "time" ? "btn-ghost" : "btn-teal btn-big"}" id="hd-done">Done</button>
+        ${autoOn() ? `<p class="muted" id="hd-phase" style="text-align:center"></p>` : h.type === "time" ? `<button class="btn btn-teal btn-big" id="hd-start">Start the timer</button>` : ""}
+        <button class="btn ${autoOn() || h.type !== "time" ? "btn-teal btn-big" : "btn-ghost"}" id="hd-done">${autoOn() ? "Done, next ›" : "Done"}</button>
+        ${autoOn() ? `<button class="btn btn-ghost" id="hd-pause">⏸ Pause</button>` : ""}
         <button class="btn btn-ghost" id="hd-hear">${t("hear")}</button>
         <p class="muted" style="text-align:center">${esc(h.tip)}</p>
         <p class="note" style="text-align:center">Stop if anything hurts, or you feel numbness or tingling.</p>
@@ -1164,6 +1169,7 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
     };
     app.querySelector("#hd-done").onclick = () => finish(true);
     app.querySelector("#hd-skip").onclick = () => finish(false);
+    if (autoOn()) autoExercise("hd", h.type === "time" ? h.secs : h.auto, h.type === "reps" ? h.reps : 0, st.r === 0 ? h.name + ". " + how : h.name, finish);
     const stb = app.querySelector("#hd-start");
     if (stb) stb.onclick = () => {
       stb.disabled = true; wake();
@@ -1185,12 +1191,14 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
         ${S.coach !== false ? `<p class="coach good" aria-live="polite" id="cheer"></p>` : ""}
         <p class="muted">Let your hands relax in your lap for a moment.</p>
         <button class="btn btn-primary btn-big" id="hd-next">Next: ${esc(label)}</button>
+        ${autoOn() ? `<p class="muted" id="hd-auto"></p><button class="btn btn-ghost" id="hd-pause">⏸ Pause</button>` : ""}
         <button class="btn btn-ghost" id="hd-stop">Stop for today</button>
       </div>`;
     if (S.coach !== false) cheer("move", app.querySelector("#cheer"), "move");
     app.querySelector("#back").onclick = () => { hSession = null; home(); };
     centerStrip();
     app.querySelector("#hd-next").onclick = handRun;
+    if (autoOn()) autoRest("hd", handRun);
     app.querySelector("#hd-stop").onclick = () => { hSession = null; home(); };
   }
   function handDoneScreen() {
@@ -1680,11 +1688,18 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
         ${ex.id === "phrases" && S.phraseMode !== "same" ? `<p class="note">${t("mixNote", { n: dailyCount() - CORE })}</p>` : ""}
         <button class="btn btn-ghost" id="hear">${t("hear")}</button>
       </div>
-      <button class="btn btn-primary btn-big" id="begin">${t("begin")}</button>`;
+      <button class="btn btn-primary btn-big" id="begin">${t("begin")}</button>
+      ${autoOn() ? `<p class="muted" id="sp-auto" style="text-align:center"></p><button class="btn btn-ghost" id="sp-pause">⏸ Pause</button>` : ""}`;
     app.querySelector("#back").onclick = home;
     centerStrip();
     app.querySelector("#hear").onclick = () => speak(tx.name + ". " + tx.how + " " + tx.tip);
-    app.querySelector("#begin").onclick = () => { session.seen[ex.id] = true; micUp(); wake(); rep(); };
+    const begin = () => { session.seen[ex.id] = true; micUp(); wake(); rep(); };
+    app.querySelector("#begin").onclick = begin;
+    if (autoOn()) {
+      if (S.coach !== false) speak(tx.name + ". " + tx.how);
+      wirePause(app.querySelector("#sp-pause"));
+      countdown(READY_SECS, (n) => { app.querySelector("#sp-auto").textContent = `Starts in ${n}s`; }, begin);
+    }
   }
 
   function repDots() {
@@ -1714,7 +1729,8 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
       else if (v < tgt) { say.textContent = t("louder"); say.className = "meter-say warn"; }
       else { say.textContent = t("great"); say.className = "meter-say good"; }
     }
-    if (current && current.phase === "holding") holdAuto(v);
+    if (current && current.phase === "holding" && !coachTalking()) holdAuto(v);
+    if (current && current.phase === "ready" && current.ex.type === "prompt" && autoOn() && mic.state === "on") promptAuto(v);
     if (current && current.cv && measuring() && !coachTalking()) {
       if (v > 0.15) { current.cv.voiced++; if (v >= tgt) current.cv.loud++; }
     }
@@ -1880,15 +1896,46 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
     app.querySelector("#back").onclick = home;
     const act = app.querySelector("#act");
     if (ex.type === "hold") act.onclick = () => { micUp(); current.phase === "holding" ? endHold() : startHold(act); };
-    else if (ex.type === "timed") act.onclick = () => { micUp(); startCountdown(act); };
-    else act.onclick = () => { coachAfterPrompt(); nextRep(); };
+    else if (ex.type === "timed") act.onclick = () => { stopTimer(); micUp(); startCountdown(act); };
+    else act.onclick = () => { stopTimer(); coachAfterPrompt(); nextRep(); };
+    if (!autoOn()) return;
+    if (ex.type === "hold" || ex.type === "timed") {
+      const label = ex.type === "hold" ? "Breathe in…" : "Get ready…";
+      countdown(3, (n) => { act.textContent = `${label} ${n}`; }, () => ex.type === "hold" ? startHold(act) : startCountdown(act));
+    } else {
+      // With the microphone on, it moves on once the voice has started and then gone quiet.
+      // Without it, it moves on after a generous time for the length of the phrase.
+      const it = current.items[i], hint = document.createElement("p");
+      hint.className = "muted"; hint.style.textAlign = "center";
+      act.after(hint);
+      current.heard = false; current.quietSince = 0;
+      if (mic.state === "on") hint.textContent = "Moves on by itself when you finish saying it.";
+      else countdown(Math.round(5 + 0.15 * (it.text || "").length), (n) => { hint.textContent = `Next in ${n}s`; }, () => { coachAfterPrompt(); nextRep(); });
+    }
+  }
+  function promptAuto(v) {
+    if (coachTalking()) return;
+    const now = performance.now();
+    if (v > 0.3) { current.heard = true; current.quietSince = 0; }
+    else if (current.heard) {
+      if (!current.quietSince) current.quietSince = now;
+      if (now - current.quietSince > 1500) { current.phase = "said"; coachAfterPrompt(); nextRep(); }
+    }
   }
 
   function startHold(btn) {
+    stopTimer();
     current.phase = "holding"; current.t0 = performance.now(); current.heard = false; current.quietSince = 0;
     btn.textContent = t("stop"); btn.className = "btn btn-primary btn-big";
     const clock = document.getElementById("clock");
-    timerId = setInterval(() => { clock.innerHTML = ((performance.now() - current.t0) / 1000).toFixed(1) + "<small>s</small>"; }, 100);
+    // Moving on by itself: with no microphone to hear the voice stop, stop after 15 s (not saved as a hold time).
+    // With the microphone on, stop after 30 s if no voice was heard at all.
+    const cap = !autoOn() ? 0 : mic.state === "on" ? 30 : 15;
+    timerId = setInterval(() => {
+      const el = (performance.now() - current.t0) / 1000;
+      clock.innerHTML = el.toFixed(1) + "<small>s</small>";
+      if (cap && el >= cap && !(mic.state === "on" && current.heard)) endHold(null, true);
+    }, 100);
   }
   // With the mic on, stop by itself once the voice has started and then gone quiet for a moment.
   function holdAuto(v) {
@@ -1896,9 +1943,10 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
     if (v > 0.3) { current.heard = true; current.quietSince = 0; current.lastVoice = now; }
     else if (current.heard) { if (!current.quietSince) current.quietSince = now; if (now - current.quietSince > 1200) endHold(current.lastVoice); }
   }
-  function endHold(endAt) {
+  function endHold(endAt, timedOut) {
     if (current.phase !== "holding") return;
     stopTimer(); current.phase = "done";
+    if (timedOut) return rest("✓", t("good"), "");
     const secs = Math.max(0, ((endAt || performance.now()) - current.t0) / 1000);
     today().ahh.push(Math.round(secs * 10) / 10); save();
     const prevBest = Math.max(0, ...Object.keys(S.history).filter((k) => k !== dayKey()).map(dayBest));
@@ -1919,6 +1967,43 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
 
   function stopTimer() { clearInterval(timerId); timerId = 0; }
 
+  // ---------- auto-advance ----------
+  // With "Move on by itself" on (the default), exercises start, run on a timer and move on to the
+  // next one after a short rest. A countdown waits while the app is speaking, and Pause holds it.
+  const autoOn = () => S.autoNext !== false;
+  const READY_SECS = 5, REST_SECS = 10;
+  let clockCtl = null;
+  function countdown(secs, tick, done) {
+    stopTimer();
+    let left = secs * 1000, last = performance.now(), paused = false;
+    tick(Math.ceil(left / 1000));
+    timerId = setInterval(() => {
+      const now = performance.now();
+      if (!paused && !coachTalking()) left -= now - last;
+      last = now;
+      if (left <= 0) { stopTimer(); done(); } else tick(Math.ceil(left / 1000));
+    }, 200);
+    return clockCtl = { toggle() { paused = !paused; return paused; } };
+  }
+  // Get ready, then the exercise on a timer, then finish(true). Used by Move and Hands.
+  function autoExercise(prefix, secs, reps, say, finish) {
+    const clock = app.querySelector(`#${prefix}-clock`), phase = app.querySelector(`#${prefix}-phase`);
+    wirePause(app.querySelector(`#${prefix}-pause`));
+    if (say && S.coach !== false) speak(say);
+    countdown(READY_SECS, (n) => { clock.innerHTML = n + "<small>s</small>"; phase.textContent = "Get ready…"; }, () => {
+      wake();
+      countdown(secs, (n) => { clock.innerHTML = fmtSecs(n); phase.textContent = reps ? `About ${reps} times, at a steady pace` : "Keep going"; }, () => finish(true));
+    });
+  }
+  function autoRest(prefix, go) {
+    const el = app.querySelector(`#${prefix}-auto`);
+    wirePause(app.querySelector(`#${prefix}-pause`));
+    countdown(REST_SECS, (n) => { el.textContent = `Next one starts in ${n}s`; }, go);
+  }
+  function wirePause(btn) {
+    if (btn) btn.onclick = () => { const p = clockCtl && clockCtl.toggle(); btn.textContent = p ? "▶ Resume" : "⏸ Pause"; };
+  }
+
   function rest(big, msg, unit) {
     const tip = coachTip();
     app.querySelector(".card").innerHTML = `
@@ -1926,9 +2011,11 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
       <p class="meter-say good">${esc(msg)}</p>
       ${tip ? `<p class="coach ${tip.cls}" aria-live="polite" id="cheer"></p>` : ""}
       <p class="muted" style="text-align:center">${t("rest")}</p>
-      <button class="btn btn-teal btn-big" id="act">${nextStepLabel()}</button>`;
+      <button class="btn btn-teal btn-big" id="act">${nextStepLabel()}</button>
+      ${autoOn() ? `<p class="muted" id="sp-auto" style="text-align:center"></p><button class="btn btn-ghost" id="sp-pause">⏸ Pause</button>` : ""}`;
     if (tip) cheer(tip.level, app.querySelector("#cheer"), "speak");
     app.querySelector("#act").onclick = completeStep;
+    if (autoOn()) autoRest("sp", completeStep);
   }
 
   // Word and phrase exercises: next item, then straight on to the next exercise.
@@ -1964,6 +2051,7 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
       <div class="top"><button class="icon-btn" id="back">${t("home")}</button><h1>${t("settings")}</h1></div>
       <div class="card">
         <label for="s-name">${t("nameLabel")}<input id="s-name" value="${esc(S.name)}"></label>
+        <label class="check-row" for="s-auto"><input type="checkbox" id="s-auto"> Move on to the next exercise by itself (short "get ready" and rest timers, with a Pause button)</label>
         <label class="check-row" for="s-coach"><input type="checkbox" id="s-coach"> Spoken encouragement and coach tips, in your practice language when this phone has a voice for it (worked out on this phone)</label>
         ${COACH_URL ? `<label class="check-row" for="s-ai"><input type="checkbox" id="s-ai"> Optional: AI-written encouragement (needs internet). Sends only your practice language, voice or movement, and how loud the round was. No name, recording or health details.</label>` : ""}
         <label for="s-movemode">Move routine
@@ -2030,6 +2118,7 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
     app.querySelector("#s-movemode").value = moveMode();
     app.querySelector("#s-rounds").value = String(S.moveRounds || 0);
     app.querySelector("#s-coach").checked = S.coach !== false;
+    app.querySelector("#s-auto").checked = autoOn();
     if (app.querySelector("#s-ai")) app.querySelector("#s-ai").checked = S.aiCheer === true;
     app.querySelector("#s-recheck").onclick = () => { S.tab = "move"; moveCheck(); };
     app.querySelector("#s-phrases").value = S.phraseMode;
@@ -2042,6 +2131,7 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
       S.script = app.querySelector("#s-script").value;
       S.condition = app.querySelector("#s-cond").value; buildPlan();
       S.coach = app.querySelector("#s-coach").checked;
+      S.autoNext = app.querySelector("#s-auto").checked;
       if (app.querySelector("#s-ai")) { const on = app.querySelector("#s-ai").checked; if (on && !S.aiCheer) track("ai-cheer-on"); S.aiCheer = on; }
       S.moveRounds = +app.querySelector("#s-rounds").value || 0;
       const mode = fallRisk() ? "seat" : app.querySelector("#s-movemode").value;

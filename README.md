@@ -68,6 +68,18 @@ The app has three sections, switched with tabs at the top.
   app presents this as practice for hand control, not a tremor treatment. Everyday tips (forearm
   support, two-handed cups, heavier utensils, calm breathing) are shown alongside.
 
+### ⏭️ Moves on by itself (all three tabs)
+
+- Each exercise starts after a short "get ready" count (5 seconds), runs on a timer, then a
+  10-second rest counts down into the next one. No button needed.
+  - Move and Hands: timed exercises use their own length; counted ones (for example "10 times")
+    get a generous time at a steady pace. "Done, next ›" moves on early.
+  - Speak: held "Ahh" exercises start after a 3-second "breathe in" and stop when the microphone
+    hears the voice go quiet. Phrases move on once the voice is heard and then goes quiet, or after
+    a timer when the microphone is off.
+- A **⏸ Pause** button stops the count (and the count waits while the coach is talking).
+- Settings → "Move on to the next exercise by itself" turns it off for tap-to-continue.
+
 ### 🗣️ Speak
 
 - **One tap from exercise to exercise.** The held-voice exercises (long, high and low "Ahh")
