@@ -78,7 +78,7 @@ The app has three sections, switched with tabs at the top.
     hears the voice go quiet. Phrases move on once the voice is heard and then goes quiet, or after
     a timer when the microphone is off.
 - A **⏸ Pause** button stops the count (and the count waits while the coach is talking).
-- Settings → "Move on to the next exercise by itself" turns it off for tap-to-continue.
+- It is always on, so nobody has to tap between exercises.
 
 ### 🗣️ Speak
 

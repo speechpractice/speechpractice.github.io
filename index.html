@@ -539,11 +539,14 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
 
   // ---------- speech (read instructions aloud) ----------
   const voiceFor = (tag) => { try { const k = tag.slice(0, 2).toLowerCase(); return speechSynthesis.getVoices().find((v) => v.lang && v.lang.toLowerCase().replace("_", "-").startsWith(k)) || null; } catch (e) { return null; } };
+  let talkUntil = 0; // when the current spoken line should be over (phones can leave "speaking" stuck on)
   function speak(text, tag) {
+    talkUntil = performance.now() + Math.min(25000, 1500 + String(text).length * 75);
     try {
       speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = tag || "en-US"; u.rate = 0.9;
       if (tag) { const v = voiceFor(tag); try { if (v) u.voice = v; } catch (e) {} }
-      u.onend = () => { try { if (mic.ctx) mic.ctx.resume(); } catch (e) {} };
+      u.onend = () => { talkUntil = 0; try { if (mic.ctx) mic.ctx.resume(); } catch (e) {} };
+      u.onerror = () => { talkUntil = 0; };
       speechSynthesis.speak(u);
     } catch (e) {}
   }
@@ -1791,7 +1794,7 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
       move: ["দারুণ, খুব ভালো হয়েছে!|Darun, khub bhalo hoyeche!|Great, very well done!", "ভালো। ধীরে ধীরে, শান্তভাবে চালিয়ে যান।|Bhalo. Dhire dhire, shantobhabe chaliye jan.|Good. Keep going slowly and calmly."] }
   };
   const coachOn = () => S.coach !== false && mic.state === "on";
-  const coachTalking = () => { try { return speechSynthesis.speaking; } catch (e) { return false; } };
+  const coachTalking = () => { try { return performance.now() < talkUntil && speechSynthesis.speaking; } catch (e) { return false; } };
   const measuring = () => (current.phase === "holding") || (current.phase === "counting") || (current.phase === "ready" && current.ex.type === "prompt");
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
   // Returns how the round just finished went, or null if there was too little voice to judge.
@@ -1970,7 +1973,7 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
   // ---------- auto-advance ----------
   // With "Move on by itself" on (the default), exercises start, run on a timer and move on to the
   // next one after a short rest. A countdown waits while the app is speaking, and Pause holds it.
-  const autoOn = () => S.autoNext !== false;
+  const autoOn = () => true; // always moves on by itself
   const READY_SECS = 5, REST_SECS = 10;
   let clockCtl = null;
   function countdown(secs, tick, done) {
@@ -2051,7 +2054,6 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
       <div class="top"><button class="icon-btn" id="back">${t("home")}</button><h1>${t("settings")}</h1></div>
       <div class="card">
         <label for="s-name">${t("nameLabel")}<input id="s-name" value="${esc(S.name)}"></label>
-        <label class="check-row" for="s-auto"><input type="checkbox" id="s-auto"> Move on to the next exercise by itself (short "get ready" and rest timers, with a Pause button)</label>
         <label class="check-row" for="s-coach"><input type="checkbox" id="s-coach"> Spoken encouragement and coach tips, in your practice language when this phone has a voice for it (worked out on this phone)</label>
         ${COACH_URL ? `<label class="check-row" for="s-ai"><input type="checkbox" id="s-ai"> Optional: AI-written encouragement (needs internet). Sends only your practice language, voice or movement, and how loud the round was. No name, recording or health details.</label>` : ""}
         <label for="s-movemode">Move routine
@@ -2118,7 +2120,6 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
     app.querySelector("#s-movemode").value = moveMode();
     app.querySelector("#s-rounds").value = String(S.moveRounds || 0);
     app.querySelector("#s-coach").checked = S.coach !== false;
-    app.querySelector("#s-auto").checked = autoOn();
     if (app.querySelector("#s-ai")) app.querySelector("#s-ai").checked = S.aiCheer === true;
     app.querySelector("#s-recheck").onclick = () => { S.tab = "move"; moveCheck(); };
     app.querySelector("#s-phrases").value = S.phraseMode;
@@ -2131,7 +2132,6 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
       S.script = app.querySelector("#s-script").value;
       S.condition = app.querySelector("#s-cond").value; buildPlan();
       S.coach = app.querySelector("#s-coach").checked;
-      S.autoNext = app.querySelector("#s-auto").checked;
       if (app.querySelector("#s-ai")) { const on = app.querySelector("#s-ai").checked; if (on && !S.aiCheer) track("ai-cheer-on"); S.aiCheer = on; }
       S.moveRounds = +app.querySelector("#s-rounds").value || 0;
       const mode = fallRisk() ? "seat" : app.querySelector("#s-movemode").value;
