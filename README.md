@@ -105,7 +105,7 @@ step over an imagined line: cueing tricks physical therapists teach. On every ho
 - **📤 Share progress:** opens the phone's share menu (WhatsApp, text, email). It is at the top of
   every home screen, on each rest screen ("so far") and on the "all done" screens. Nothing is sent
   unless the person taps Share and picks who gets it.
-- **⏰ Daily reminder:** adds a repeating event to the phone's calendar (.ics file, or Google Calendar).
+- **⏰ Daily reminder:** adds repeating events to the phone's calendar (.ics file, or Google Calendar): the chosen time, plus optional follow-ups 1 and 3 hours later. The home screens show "You haven't practised yet today" from the reminder time until something is practised.
 - **💾 Back up / restore:** saves progress as a small file to keep or move to a new phone.
 
 ### ⏭️ Moves on by itself (all three tabs)

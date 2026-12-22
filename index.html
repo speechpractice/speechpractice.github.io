@@ -640,30 +640,51 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
     return d;
   }
   const icsTime = (d) => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}T${String(d.getHours()).padStart(2, "0")}${String(d.getMinutes()).padStart(2, "0")}00`;
+  // The main reminder, plus (if ticked) follow-ups 1 and 3 hours later. A calendar cannot tell
+  // whether practice is done, so the follow-ups are worded "if you have not practised yet".
+  const FOLLOWUPS = [60, 180];
+  function reminderEvents(at, follow) {
+    const d = reminderStart(at), list = [{ d, title: "Time to practise: Speak & Move", alarm: "Time to practise" }];
+    if (follow) FOLLOWUPS.forEach((m) => list.push({ d: new Date(d.getTime() + m * 60000), title: "Not practised yet today? Speak & Move, even 5 minutes helps", alarm: "Not practised yet? Even 5 minutes helps" }));
+    return list;
+  }
+  function googleLink(ev) {
+    const tz = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) { return ""; } })();
+    const end = new Date(ev.d.getTime() + 15 * 60000);
+    return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(ev.title)}&details=${encodeURIComponent("Open the app: " + SHARE_URL)}&dates=${icsTime(ev.d)}/${icsTime(end)}&recur=${encodeURIComponent("RRULE:FREQ=DAILY")}${tz ? "&ctz=" + encodeURIComponent(tz) : ""}`;
+  }
+  const hhmm = (d) => d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
   function addReminder(how) {
     const at = (app.querySelector("#rm-time") || {}).value || S.remindAt || "10:00";
-    S.remindAt = at; save(); track("reminder-" + how);
-    const d = reminderStart(at), end = new Date(d.getTime() + 20 * 60000);
-    const title = "Time to practise: Speak & Move", details = "Open the app: " + SHARE_URL;
+    const fb = app.querySelector("#rm-follow"), follow = fb ? fb.checked : S.remindFollow !== false;
+    S.remindAt = at; S.remindFollow = follow; save(); track("reminder-" + how + (follow ? "-follow" : ""));
+    const evs = reminderEvents(at, follow);
     if (how === "google") {
-      const tz = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) { return ""; } })();
-      window.open(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&details=${encodeURIComponent(details)}&dates=${icsTime(d)}/${icsTime(end)}&recur=${encodeURIComponent("RRULE:FREQ=DAILY")}${tz ? "&ctz=" + encodeURIComponent(tz) : ""}`, "_blank", "noopener");
+      // Google Calendar adds one event per link, so the follow-ups get their own buttons.
+      window.open(googleLink(evs[0]), "_blank", "noopener");
+      const box = app.querySelector("#rm-more");
+      if (box) box.innerHTML = evs.slice(1).map((ev, i) => `<a class="btn btn-ghost" target="_blank" rel="noopener" href="${googleLink(ev)}">📅 Also add the ${hhmm(ev.d)} follow-up</a>`).join("");
       return;
     }
-    const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Speak and Move//EN", "BEGIN:VEVENT",
-      `UID:daily-${Date.now()}@speechpractice.github.io`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}Z`,
-      `DTSTART:${icsTime(d)}`, "DURATION:PT20M", "RRULE:FREQ=DAILY", `SUMMARY:${title}`, `DESCRIPTION:${details}`, `URL:${SHARE_URL}`,
-      "BEGIN:VALARM", "TRIGGER:PT0M", "ACTION:DISPLAY", "DESCRIPTION:Time to practise", "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+    const stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+    const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Speak and Move//EN"];
+    evs.forEach((ev, i) => lines.push("BEGIN:VEVENT", `UID:daily-${Date.now()}-${i}@speechpractice.github.io`, `DTSTAMP:${stamp}`,
+      `DTSTART:${icsTime(ev.d)}`, "DURATION:PT15M", "RRULE:FREQ=DAILY", `SUMMARY:${ev.title}`, `DESCRIPTION:Open the app: ${SHARE_URL}`, `URL:${SHARE_URL}`,
+      "BEGIN:VALARM", "TRIGGER:PT0M", "ACTION:DISPLAY", `DESCRIPTION:${ev.alarm}`, "END:VALARM", "END:VEVENT"));
+    lines.push("END:VCALENDAR");
+    const ics = lines.join("\r\n");
     if (isApple()) { location.href = "data:text/calendar;charset=utf-8," + encodeURIComponent(ics); return; }
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" })); a.download = "speak-and-move-reminder.ics";
     document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
   const reminderCard = () => `<div class="card no-print"><h3>⏰ Daily reminder</h3>
-      <p class="muted">Adds a repeating event to this phone's calendar, so it reminds you every day, even when the app is closed. Change or delete it in the calendar any time.</p>
+      <p class="muted">Adds repeating events to this phone's calendar, so it reminds you every day, even when the app is closed. Change or delete them in the calendar any time.</p>
       <label for="rm-time">Time<input type="time" id="rm-time" value="${esc(S.remindAt || "10:00")}"></label>
+      <label class="check-row" for="rm-follow"><input type="checkbox" id="rm-follow" ${S.remindFollow !== false ? "checked" : ""}> Also remind me 1 hour and 3 hours later, in case I have not practised yet. (The calendar cannot tell if you have, so these ring every day; just dismiss them.)</label>
       <button class="btn btn-ghost" id="rm-apple">📅 Add to phone calendar (iPhone, Samsung, Outlook)</button>
-      <button class="btn btn-ghost" id="rm-google">📅 Add to Google Calendar</button></div>`;
+      <button class="btn btn-ghost" id="rm-google">📅 Add to Google Calendar</button>
+      <div class="share-links" id="rm-more"></div></div>`;
   function wireReminder() {
     const a = app.querySelector("#rm-apple"), g = app.querySelector("#rm-google");
     if (a) a.onclick = () => addReminder("ics");
@@ -946,9 +967,10 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
   // ---------- rendering ----------
   const app = document.getElementById("app");
   app.addEventListener("click", (e) => {
-    const b = e.target.closest && e.target.closest(".share-prog, .open-report, .open-moving, .open-chat");
+    const b = e.target.closest && e.target.closest(".share-prog, .open-report, .open-moving, .open-chat, .start-now");
     if (!b) return;
-    if (b.classList.contains("open-report")) report();
+    if (b.classList.contains("start-now")) { S.tab === "move" ? startMove() : S.tab === "hands" ? startHands() : startSession(); }
+    else if (b.classList.contains("open-report")) report();
     else if (b.classList.contains("open-moving")) getMoving();
     else if (b.classList.contains("open-chat")) startChat();
     else shareProgress(b);
@@ -1176,12 +1198,23 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
     app.querySelector("#tab-move").onclick = () => { S.tab = "move"; save(); home(); };
     app.querySelector("#tab-hands").onclick = () => { S.tab = "hands"; save(); home(); };
   }
+  // Shown on the home screens when nothing has been practised yet today, from the reminder time
+  // (or 10 am) onwards.
+  function nudge() {
+    if (anyPractice(dayKey())) return "";
+    const [h, m] = (S.remindAt || "10:00").split(":").map(Number), now = new Date();
+    if (now.getHours() * 60 + now.getMinutes() < h * 60 + m) return "";
+    const st = anyStreak();
+    return `<div class="adapt" role="status"><b>⏰ You haven't practised yet today.</b><span>${st ? `Keep your ${st}-day streak going! ` : ""}Even 5 minutes helps.</span>
+      <button class="btn btn-primary start-now">▶ Start now</button></div>`;
+  }
   function header() {
     return `<div class="top">
         <div><p class="eyebrow">Speak &amp; Move</p><h1>${greeting()}${S.name ? ", " + esc(S.name) : ""}</h1></div>
         <div class="top-actions"><button class="icon-btn" id="refresh" aria-label="Refresh the app" title="Refresh the app">🔄</button><button class="icon-btn" id="settings" aria-label="${t("settings")}">⚙️</button></div>
       </div>
-      <div class="quick"><button class="btn btn-ghost open-report">📊 My week</button><button class="btn btn-ghost share-prog">📤 Share</button><button class="btn btn-ghost open-moving">🚶 Get moving</button></div>`;
+      <div class="quick"><button class="btn btn-ghost open-report">📊 My week</button><button class="btn btn-ghost share-prog">📤 Share</button><button class="btn btn-ghost open-moving">🚶 Get moving</button></div>
+      ${nudge()}`;
   }
   const moveSafetyBox = () => `<div class="safety">
       <p><b>Before you move:</b> use a sturdy chair with no wheels, clear the floor, and keep water nearby. Have someone nearby if you feel unsteady. Stop right away if you feel chest pain, dizziness, faintness, unusual shortness of breath or pain.</p>
