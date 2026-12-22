@@ -68,6 +68,26 @@ The app has three sections, switched with tabs at the top.
   app presents this as practice for hand control, not a tremor treatment. Everyday tips (forearm
   support, two-handed cups, heavier utensils, calm breathing) are shown alongside.
 
+### 🧠 Adjusts to how practice goes
+
+Based on neuroplasticity principles: practice a little harder than last time, but still doable.
+- **Long "Ahh" goal:** about 10% above the recent best days, so it rises as the voice gets stronger.
+- **Loudness goal:** with the microphone on, 3 strong days in a row raise it a level; 3 quiet days
+  ease it off. It then waits 3 new days before changing again.
+- **Move and Hands:** one tap after each routine: Easy / Just right / Too hard. Two "Easy" days in
+  a row add about 10% more time or repetitions (up to +30%, or +20% for MS); "Too hard" steps back
+  right away. Falls answers still keep Move seated.
+
+### 📊 My week, sharing, reminders and backup
+
+- **📊 My week:** days practised per tab, the "Ahh" chart, and the current goals and levels.
+  Printable or saved as a PDF for a therapist ("a home practice log, not a medical record").
+- **📤 Share progress:** opens the phone's share menu (WhatsApp, text, email). It is at the top of
+  every home screen, on each rest screen ("so far") and on the "all done" screens. Nothing is sent
+  unless the person taps Share and picks who gets it.
+- **⏰ Daily reminder:** adds a repeating event to the phone's calendar (.ics file, or Google Calendar).
+- **💾 Back up / restore:** saves progress as a small file to keep or move to a new phone.
+
 ### ⏭️ Moves on by itself (all three tabs)
 
 - Each exercise starts after a short "get ready" count (5 seconds), runs on a timer, then a

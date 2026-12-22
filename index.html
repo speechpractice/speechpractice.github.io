@@ -87,6 +87,23 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .top-actions { display: flex; gap: 8px; flex: none; }
 .icon-btn { background: var(--teal-soft); color: var(--ink); min-width: 56px; min-height: 56px; padding: 0 14px; font-size: .85rem; font-family: var(--display); font-weight: 600; }
 
+.quick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.quick .btn { min-height: 52px; font-size: 1rem; }
+.feel { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.feel button { min-height: 64px; padding: 6px; font-size: 1rem; background: var(--teal-soft); color: var(--ink); }
+.feel button.on { background: var(--teal); color: var(--surface); }
+.grid14 { width: 100%; border-collapse: collapse; font-size: .8rem; table-layout: fixed; }
+.grid14 th { font-weight: 600; text-align: left; width: 58px; white-space: nowrap; }
+.grid14 td { text-align: center; padding: 3px 0; color: var(--teal); }
+.grid14 td.no { color: var(--line); }
+.goal { text-align: center; font-weight: 600; }
+.share-links { display: grid; gap: 8px; }
+label.btn, a.btn { border-radius: var(--radius); cursor: pointer; text-decoration: none; box-sizing: border-box; }
+@media print {
+  body { background: #fff !important; }
+  .no-print, .tabs, .quick, .top-actions { display: none !important; }
+  .card { border: 1px solid #999; break-inside: avoid; }
+}
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .stat { background: var(--teal-soft); border-radius: 14px; padding: 12px; text-align: center; }
 .stat b { display: block; font-family: var(--display); font-size: 1.6rem; font-variant-numeric: tabular-nums; }
@@ -493,6 +510,240 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
   }
   function weekCount() { let n = 0; const d = new Date(); for (let i = 0; i < 7; i++) { if (practiced(dayKey(d))) n++; d.setDate(d.getDate() - 1); } return n; }
   function bestEver() { return Math.max(0, ...Object.keys(S.history).map(dayBest)); }
+  const DAY = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return dayKey(d); };
+  const anyPractice = (k) => { const h = S.history[k]; return !!h && (Object.keys(h.done || {}).length + Object.keys(h.moved || {}).length + Object.keys(h.hands || {}).length) > 0; };
+  function anyStreak() { let i = anyPractice(DAY(0)) ? 0 : 1, n = 0; while (anyPractice(DAY(i))) { n++; i++; } return n; }
+  function anyWeek(w = 0) { let n = 0; for (let i = w * 7; i < w * 7 + 7; i++) if (anyPractice(DAY(i))) n++; return n; }
+  function weekBest(w = 0) { let b = 0; for (let i = w * 7; i < w * 7 + 7; i++) b = Math.max(b, dayBest(DAY(i))); return b; }
+
+  // ---------- adapting to how practice goes ----------
+  // Practice works best when it is a little harder than last time, but still doable.
+  // Personal goal for the long "Ahh": about 10% above the recent best days, so it rises with the voice.
+  function holdGoal() {
+    const bests = [];
+    for (let i = 1; i <= 14 && bests.length < 3; i++) { const b = dayBest(DAY(i)); if (b > 0) bests.push(b); }
+    const base = S.condition === "ms" ? 6 : 8, cap = S.condition === "ms" ? 20 : 30;
+    if (!bests.length) return base;
+    return Math.min(cap, Math.max(base, Math.round(bests.reduce((a, b) => a + b, 0) / bests.length * 1.1)));
+  }
+  // Loudness goal: after 3 days in a row (with the microphone on) where most of the voice reached
+  // the goal, it moves up a level; after 3 days where little did, it eases off. It then waits for
+  // 3 new days before changing again.
+  const LOUD = ["easier", "normal", "harder"];
+  const todayLv = () => { const tdy = today(); tdy.lv = tdy.lv || { v: 0, l: 0 }; return tdy.lv; };
+  function adaptLoudness() {
+    const days = [];
+    for (let i = 0; i <= 13 && days.length < 3; i++) {
+      const k = DAY(i); if (S.loudSince && k < S.loudSince) break;
+      const h = S.history[k]; if (h && h.lv && h.lv.v >= 150) days.push(h.lv.l / h.lv.v);
+    }
+    if (days.length < 3) return "";
+    const i = Math.max(0, LOUD.indexOf(S.target));
+    if (days.every((r) => r >= 0.75) && i < 2) { S.target = LOUD[i + 1]; S.loudSince = DAY(-1); save(); track("loud-up"); return "Your voice has been strong 3 days running, so the loudness goal is now a little higher. 💪"; }
+    if (days.every((r) => r < 0.3) && i > 0) { S.target = LOUD[i - 1]; S.loudSince = DAY(-1); save(); return "The loudness goal is a little easier for now. Keep going and it will build back up."; }
+    return "";
+  }
+  // Move and Hands: a one-tap rating after each full routine. Two "Easy" days in a row add about
+  // 10% more time or repetitions (up to +30%, or +20% with MS). "Too hard" steps back right away.
+  // The level is worked out again from the ratings each time, so changing a rating just updates it.
+  const FEEL = { easy: "😊 Easy", right: "👍 Just right", hard: "😓 Too hard" };
+  const feelKey = (kind) => kind === "move" ? "moveFeel" : "handFeel";
+  function levelOf(kind, upTo) {
+    const key = feelKey(kind), max = S.condition === "ms" ? 2 : 3;
+    let l = 0, run = 0;
+    Object.keys(S.history).sort().forEach((k) => {
+      if (upTo && k >= upTo) return;
+      const f = S.history[k][key]; if (!f) return;
+      if (f === "easy") { run++; if (run >= 2) { l = Math.min(max, l + 1); run = 0; } }
+      else if (f === "hard") { l = Math.max(-2, l - 1); run = 0; }
+      else run = 0;
+    });
+    return l;
+  }
+  const levelFactor = (kind) => { const l = levelOf(kind); return l >= 0 ? 1 + 0.1 * l : 1 + 0.15 * l; };
+  const levelText = (kind) => { const l = levelOf(kind); return l === 0 ? "Standard" : l > 0 ? `+${l * 10}% (from your “Easy” ratings)` : `${l * 15}% (easier, from your “Too hard” ratings)`; };
+  function scaleEx(x, kind) {
+    const f = levelFactor(kind); if (f === 1) return x;
+    const y = Object.assign({}, x);
+    if (y.secs) y.secs = Math.max(10, Math.round(y.secs * f / 5) * 5);
+    if (y.reps) y.reps = Math.max(2, Math.round(y.reps * f));
+    if (y.auto) y.auto = Math.round(y.auto * f);
+    return y;
+  }
+  function feelBox(kind) {
+    const cur = today()[feelKey(kind)];
+    return `<div class="card no-print"><h3>How did that feel?</h3>
+      <div class="feel" role="group" aria-label="How did that feel?">${Object.keys(FEEL).map((f) => `<button data-feel="${f}" class="${cur === f ? "on" : ""}" aria-pressed="${cur === f}">${FEEL[f]}</button>`).join("")}</div>
+      <p class="note" id="feel-msg">${cur ? "" : "Your answer helps the app make the next routine just right for you."}</p></div>`;
+  }
+  function wireFeel(kind) {
+    app.querySelectorAll("[data-feel]").forEach((b) => b.onclick = () => {
+      const before = levelOf(kind, dayKey());
+      today()[feelKey(kind)] = b.dataset.feel; save(); track("feel-" + b.dataset.feel);
+      const after = levelOf(kind);
+      app.querySelectorAll("[data-feel]").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
+      app.querySelector("#feel-msg").textContent = after > before ? "Great! Next time each exercise will be a little longer. 💪"
+        : after < before ? "Thanks. Next time it will be a little easier. Always go at your own pace."
+        : b.dataset.feel === "easy" ? "Thanks! If it feels easy next time too, it will step up a little."
+        : "Thanks! That is the sweet spot. It will stay the same.";
+    });
+  }
+
+  // ---------- sharing progress with family, carers or a therapist ----------
+  // Nothing is sent by the app. The phone's own share menu opens and the person picks who gets it.
+  function progressText() {
+    const tdy = today(), lines = [`${S.name ? S.name + "’s" : "My"} practice today (Speak & Move):`];
+    const count = (ids, map) => [ids.filter((id) => (map || {})[id]).length, ids.length];
+    const part = ([d, n]) => d >= n ? `all ${n} exercises done ✓` : `${d} of ${n} exercises so far`;
+    const sp = count(EX.map((e) => e.id), tdy.done), mv = count(movePlan().steps, tdy.moved), hd = count(handPlan().steps, tdy.hands);
+    if (sp[0] || tdy.ahh.length) lines.push(`🗣️ Speak: ${part(sp)}${tdy.ahh.length ? ` · longest “Ahh” ${Math.max(...tdy.ahh).toFixed(1)} s` : ""}`);
+    if (mv[0]) lines.push(`🏃 Move: ${part(mv)}${tdy.moveFeel ? ` · felt ${FEEL[tdy.moveFeel].slice(2).trim()}` : ""}`);
+    if (hd[0]) lines.push(`✋ Hands: ${part(hd)}${tdy.handFeel ? ` · felt ${FEEL[tdy.handFeel].slice(2).trim()}` : ""}`);
+    if (lines.length === 1) lines.push("Not started yet today.");
+    const st = anyStreak();
+    lines.push(`This week: practised ${anyWeek(0)} of 7 days${st > 1 ? ` · 🔥 ${st}-day streak` : ""}`);
+    const w = weekBest(0), lw = weekBest(1);
+    if (w) lines.push(`Longest “Ahh” this week: ${w.toFixed(1)} s${lw ? ` (last week ${lw.toFixed(1)} s)` : ""}`);
+    lines.push("", SHARE_URL);
+    return lines.join("\n");
+  }
+  async function shareProgress(btn) {
+    const text = progressText(); track("share-progress");
+    try { if (navigator.share) { await navigator.share({ text }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+    // No share menu (some computers): offer WhatsApp, email or copy instead.
+    const old = document.getElementById("share-links"); if (old) old.remove();
+    const box = document.createElement("div"); box.id = "share-links"; box.className = "share-links no-print";
+    box.innerHTML = `<a class="btn btn-ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(text)}">WhatsApp</a>
+      <a class="btn btn-ghost" href="mailto:?subject=${encodeURIComponent("Practice update")}&body=${encodeURIComponent(text)}">Email</a>
+      <button class="btn btn-ghost" id="share-copy">Copy the message</button>`;
+    btn.insertAdjacentElement("afterend", box);
+    box.querySelector("#share-copy").onclick = async (e) => { try { await navigator.clipboard.writeText(text); e.target.textContent = t("copied") + " ✓"; } catch (x) { e.target.textContent = "Could not copy"; } };
+  }
+  const shareBtn = (label = "📤 Share my progress") => `<button class="btn btn-ghost share-prog no-print">${label}</button>`;
+
+  // ---------- daily reminder in the phone's own calendar ----------
+  // A website cannot reliably send notifications, so the reminder is a repeating calendar event.
+  const isApple = () => /iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent) && (navigator.maxTouchPoints > 1 || /iPad|iPhone|iPod/.test(navigator.userAgent));
+  function reminderStart(hhmm) {
+    const [h, m] = (hhmm || "10:00").split(":").map(Number), d = new Date();
+    d.setHours(h, m, 0, 0); if (d < new Date()) d.setDate(d.getDate() + 1);
+    return d;
+  }
+  const icsTime = (d) => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}T${String(d.getHours()).padStart(2, "0")}${String(d.getMinutes()).padStart(2, "0")}00`;
+  function addReminder(how) {
+    const at = (app.querySelector("#rm-time") || {}).value || S.remindAt || "10:00";
+    S.remindAt = at; save(); track("reminder-" + how);
+    const d = reminderStart(at), end = new Date(d.getTime() + 20 * 60000);
+    const title = "Time to practise: Speak & Move", details = "Open the app: " + SHARE_URL;
+    if (how === "google") {
+      const tz = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) { return ""; } })();
+      window.open(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&details=${encodeURIComponent(details)}&dates=${icsTime(d)}/${icsTime(end)}&recur=${encodeURIComponent("RRULE:FREQ=DAILY")}${tz ? "&ctz=" + encodeURIComponent(tz) : ""}`, "_blank", "noopener");
+      return;
+    }
+    const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Speak and Move//EN", "BEGIN:VEVENT",
+      `UID:daily-${Date.now()}@speechpractice.github.io`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}Z`,
+      `DTSTART:${icsTime(d)}`, "DURATION:PT20M", "RRULE:FREQ=DAILY", `SUMMARY:${title}`, `DESCRIPTION:${details}`, `URL:${SHARE_URL}`,
+      "BEGIN:VALARM", "TRIGGER:PT0M", "ACTION:DISPLAY", "DESCRIPTION:Time to practise", "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+    if (isApple()) { location.href = "data:text/calendar;charset=utf-8," + encodeURIComponent(ics); return; }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" })); a.download = "speak-and-move-reminder.ics";
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  const reminderCard = () => `<div class="card no-print"><h3>⏰ Daily reminder</h3>
+      <p class="muted">Adds a repeating event to this phone's calendar, so it reminds you every day, even when the app is closed. Change or delete it in the calendar any time.</p>
+      <label for="rm-time">Time<input type="time" id="rm-time" value="${esc(S.remindAt || "10:00")}"></label>
+      <button class="btn btn-ghost" id="rm-apple">📅 Add to phone calendar (iPhone, Samsung, Outlook)</button>
+      <button class="btn btn-ghost" id="rm-google">📅 Add to Google Calendar</button></div>`;
+  function wireReminder() {
+    const a = app.querySelector("#rm-apple"), g = app.querySelector("#rm-google");
+    if (a) a.onclick = () => addReminder("ics");
+    if (g) g.onclick = () => addReminder("google");
+  }
+
+  // ---------- backup and restore ----------
+  // Progress lives only on this phone. A backup file keeps it safe or moves it to a new phone.
+  async function saveBackup() {
+    const name = `speak-and-move-backup-${dayKey()}.json`;
+    const data = JSON.stringify({ app: "speak-and-move", version: 1, saved: new Date().toISOString(), state: S });
+    track("backup");
+    try {
+      const f = new File([data], name, { type: "application/json" });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: "Speak & Move backup" }); return true; }
+    } catch (e) { if (e && e.name === "AbortError") return false; }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([data], { type: "application/json" })); a.download = name;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    return true;
+  }
+  function restoreBackup(file, msg) {
+    const r = new FileReader();
+    r.onload = () => {
+      let b; try { b = JSON.parse(r.result); } catch (e) { b = null; }
+      if (!b || b.app !== "speak-and-move" || !b.state || typeof b.state.history !== "object") { msg.textContent = "That file is not a Speak & Move backup."; return; }
+      const days = Object.keys(b.state.history).length;
+      if (!confirm(`Restore this backup from ${new Date(b.saved).toLocaleDateString()} (${days} days of practice)? It replaces what is on this phone now.`)) return;
+      try { localStorage.setItem(KEY, JSON.stringify(b.state)); } catch (e) { msg.textContent = "Could not restore on this phone."; return; }
+      track("restore"); location.replace(location.pathname);
+    };
+    r.readAsText(file);
+  }
+  const backupCard = () => `<div class="card no-print"><h3>💾 Back up your progress</h3>
+      <p class="muted">Your progress is saved only on this phone. Clearing the browser or changing phones starts it over, so save a backup now and then (send it to yourself on WhatsApp or email).</p>
+      <button class="btn btn-ghost" id="bk-save">💾 Save a backup file</button>
+      <label class="btn btn-ghost" for="bk-file" style="text-align:center">📂 Restore from a backup file</label>
+      <input type="file" id="bk-file" accept=".json,application/json" hidden>
+      <p class="note" id="bk-msg"></p></div>`;
+  function wireBackup() {
+    const s1 = app.querySelector("#bk-save"), f = app.querySelector("#bk-file");
+    if (s1) s1.onclick = async () => { if (await saveBackup()) { S.backupAt = dayKey(); save(); app.querySelector("#bk-msg").textContent = "Backup saved ✓"; } };
+    if (f) f.onchange = () => { if (f.files[0]) restoreBackup(f.files[0], app.querySelector("#bk-msg")); };
+  }
+
+  // ---------- My week: progress report to view, share or print ----------
+  function practiceGrid() {
+    const days = []; for (let i = 13; i >= 0; i--) days.push(DAY(i));
+    const row = (label, has) => `<tr><th>${label}</th>${days.map((k) => { const h = S.history[k], y = !!h && has(h); return `<td class="${y ? "" : "no"}">${y ? "●" : "·"}</td>`; }).join("")}</tr>`;
+    return `<table class="grid14" aria-label="Days practised in the last 2 weeks">
+      <tr><th></th>${days.map((k, i) => `<td style="color:inherit;font-size:.72rem">${i % 2 || i === 13 ? +k.slice(8) : ""}</td>`).join("")}</tr>
+      ${row("Speak", (h) => Object.keys(h.done || {}).length > 0)}
+      ${row("Move", (h) => Object.keys(h.moved || {}).length > 0)}
+      ${row("Hands", (h) => Object.keys(h.hands || {}).length > 0)}</table>`;
+  }
+  function report() {
+    stopTimer(); current = null; track("report");
+    const w = weekBest(0), lw = weekBest(1);
+    const loudName = { easier: t("easier"), normal: t("normal"), harder: t("harder") }[S.target] || S.target;
+    app.innerHTML = `
+      <div class="top no-print"><button class="icon-btn" id="back">${t("home")}</button><h1>📊 My week</h1></div>
+      <div class="card">
+        <p class="eyebrow">Speak &amp; Move · practice log${S.name ? " · " + esc(S.name) : ""} · ${new Date().toLocaleDateString()}</p>
+        <div class="stats">
+          <div class="stat"><b>${anyWeek(0)}/7</b><span>days this week</span></div>
+          <div class="stat"><b>${anyStreak()}</b><span>day streak</span></div>
+          <div class="stat"><b>${w ? w.toFixed(1) + "s" : "–"}</b><span>best “Ahh” this week</span></div>
+        </div>
+        ${lw ? `<p class="note">Best “Ahh” last week: ${lw.toFixed(1)}s${w > lw ? " · up this week 📈" : ""}</p>` : ""}
+        <h3>Days practised</h3>
+        ${practiceGrid()}
+        <h3>${t("chartTitle")}</h3>
+        ${chart()}
+        <h3>Where practice is now</h3>
+        <ul class="about">
+          <li>Long “Ahh” goal: ${holdGoal()} seconds (rises as the voice gets stronger)</li>
+          <li>Loudness goal: ${esc(loudName)}</li>
+          <li>Move: ${moveRounds()} round${moveRounds() > 1 ? "s" : ""}, ${levelText("move")}</li>
+          <li>Hands: ${levelText("hands")}</li>
+        </ul>
+        <p class="note">A home practice log, not a medical record. Share it with family, a carer or a therapist if you wish.</p>
+      </div>
+      ${shareBtn()}
+      <button class="btn btn-ghost no-print" id="rp-print">🖨️ Print or save as PDF</button>
+      ${reminderCard()}
+      ${backupCard()}`;
+    app.querySelector("#back").onclick = home;
+    app.querySelector("#rp-print").onclick = () => window.print();
+    wireReminder(); wireBackup();
+  }
 
   // ---------- microphone ----------
   const TARGETS = { easier: 0.45, normal: 0.6, harder: 0.72 };
@@ -557,6 +808,11 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
 
   // ---------- rendering ----------
   const app = document.getElementById("app");
+  app.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest(".share-prog, .open-report");
+    if (!b) return;
+    if (b.classList.contains("open-report")) report(); else shareProgress(b);
+  });
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   let current = null;
   let timerId = 0;
@@ -777,7 +1033,8 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
     return `<div class="top">
         <div><p class="eyebrow">Speak &amp; Move</p><h1>${greeting()}${S.name ? ", " + esc(S.name) : ""}</h1></div>
         <div class="top-actions"><button class="icon-btn" id="refresh" aria-label="Refresh the app" title="Refresh the app">🔄</button><button class="icon-btn" id="settings" aria-label="${t("settings")}">⚙️</button></div>
-      </div>`;
+      </div>
+      <div class="quick"><button class="btn btn-ghost open-report">📊 My week</button><button class="btn btn-ghost share-prog">📤 Share</button></div>`;
   }
   const moveSafetyBox = () => `<div class="safety">
       <p><b>Before you move:</b> use a sturdy chair with no wheels, clear the floor, and keep water nearby. Have someone nearby if you feel unsteady. Stop right away if you feel chest pain, dizziness, faintness, unusual shortness of breath or pain.</p>
@@ -880,7 +1137,7 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
     stopTimer();
     const st = mSession.steps[mSession.k];
     if (!st) { mSession = null; return moveHome(); }
-    const id = st.id, m = MOVES[id];
+    const id = st.id, m = scaleEx(MOVES[id], "move");
     const ver = (mSession.pick && mSession.pick.k === mSession.k) ? mSession.pick.ver : defaultVer(st);
     const how = ver === "seat" ? m.seat : m.stand, vd = moveVers()[id] || {};
     const verBtn = (v, label) => `<button data-ver="${v}" class="${ver === v ? "on" : ""}" aria-pressed="${ver === v}">${vd[v] ? `<span class="ck">✓</span> ` : ""}${label}</button>`;
@@ -954,6 +1211,7 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
         <button class="btn btn-primary btn-big" id="mv-next">Next: ${esc(label)}</button>
         ${autoOn() ? `<p class="muted" id="mv-auto"></p><button class="btn btn-ghost" id="mv-pause">⏸ Pause</button>` : ""}
         ${also ? `<button class="btn btn-ghost" id="mv-also">Also do it ${also.ver === "stand" ? "standing 🧍" : "seated 🪑"}</button>` : ""}
+        ${shareBtn("📤 Share progress so far")}
         <button class="btn btn-ghost" id="mv-stop">Stop for today</button>
       </div>`;
     if (S.coach !== false) cheer("move", app.querySelector("#cheer"), "move");
@@ -973,8 +1231,11 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
         <h1>All movement done today!</h1>
         <p class="muted">${S.name ? esc(S.name) + ", w" : "W"}onderful work. Drink some water and rest.</p>
       </div>
+      ${feelBox("move")}
+      ${shareBtn()}
       <button class="btn btn-ghost" id="mv-home">${t("backHome")}</button>`;
-    speak("All movement done today. Wonderful work.");
+    speak("All movement done today. Wonderful work. How did that feel?");
+    wireFeel("move");
     app.querySelector("#mv-home").onclick = home;
   }
   // ---------- Hands: control and finger skills ----------
@@ -1134,7 +1395,7 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
     stopTimer();
     const st = hSession.steps[hSession.k];
     if (!st) { hSession = null; return handsHome(); }
-    const id = st.id, h = HANDS[id], how = handText(h);
+    const id = st.id, h = scaleEx(HANDS[id], "hands"), how = handText(h);
     app.innerHTML = `
       <div class="top"><button class="icon-btn" id="back">${t("home")}</button><span class="eyebrow">${st.of > 1 ? `Round ${st.r + 1} of ${st.of}` : "Hands"}</span></div>
       ${handStrip()}
@@ -1195,6 +1456,7 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
         <p class="muted">Let your hands relax in your lap for a moment.</p>
         <button class="btn btn-primary btn-big" id="hd-next">Next: ${esc(label)}</button>
         ${autoOn() ? `<p class="muted" id="hd-auto"></p><button class="btn btn-ghost" id="hd-pause">⏸ Pause</button>` : ""}
+        ${shareBtn("📤 Share progress so far")}
         <button class="btn btn-ghost" id="hd-stop">Stop for today</button>
       </div>`;
     if (S.coach !== false) cheer("move", app.querySelector("#cheer"), "move");
@@ -1212,8 +1474,11 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
         <h1>All hand practice done today!</h1>
         <p class="muted">${S.name ? esc(S.name) + ", w" : "W"}onderful work. Shake out your hands and rest.</p>
       </div>
+      ${feelBox("hands")}
+      ${shareBtn()}
       <button class="btn btn-ghost" id="hd-home">${t("backHome")}</button>`;
-    speak("All hand practice done today. Wonderful work.");
+    speak("All hand practice done today. Wonderful work. How did that feel?");
+    wireFeel("hands");
     app.querySelector("#hd-home").onclick = home;
   }
 
@@ -1735,7 +2000,8 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
     if (current && current.phase === "holding" && !coachTalking()) holdAuto(v);
     if (current && current.phase === "ready" && current.ex.type === "prompt" && autoOn() && mic.state === "on") promptAuto(v);
     if (current && current.cv && measuring() && !coachTalking()) {
-      if (v > 0.15) { current.cv.voiced++; if (v >= tgt) current.cv.loud++; }
+      const lv = todayLv();
+      if (v > 0.15) { current.cv.voiced++; lv.v++; if (v >= tgt) { current.cv.loud++; lv.l++; } }
     }
   }
 
@@ -1872,7 +2138,7 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
     current.phase = "ready";
     current.cv = { voiced: 0, loud: 0 };
     let body = "";
-    if (ex.type === "hold") body = `<div class="timer" id="clock">0.0<small>s</small></div>
+    if (ex.type === "hold") body = `<p class="goal">🎯 Today's goal: ${holdGoal()} seconds</p><div class="timer" id="clock">0.0<small>s</small></div>
         <button class="btn btn-teal btn-big" id="act">${t("holdBtn")}</button>`;
     else if (ex.type === "timed") body = `<div class="timer" id="clock">${ex.secs}<small>s</small></div>
         <button class="btn btn-teal btn-big" id="act">${t("tapAhh")}</button>`;
@@ -1953,7 +2219,8 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
     const secs = Math.max(0, ((endAt || performance.now()) - current.t0) / 1000);
     today().ahh.push(Math.round(secs * 10) / 10); save();
     const prevBest = Math.max(0, ...Object.keys(S.history).filter((k) => k !== dayKey()).map(dayBest));
-    const msg = prevBest && secs > prevBest ? t("record") : secs >= 10 ? t("strong") : t("good");
+    const goal = holdGoal();
+    const msg = prevBest && secs > prevBest ? t("record") : secs >= goal ? `🎯 Goal reached! ${t("strong")}` : secs >= 10 ? t("strong") : t("good");
     rest(secs.toFixed(1), msg, "s");
   }
 
@@ -2015,6 +2282,7 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
       ${tip ? `<p class="coach ${tip.cls}" aria-live="polite" id="cheer"></p>` : ""}
       <p class="muted" style="text-align:center">${t("rest")}</p>
       <button class="btn btn-teal btn-big" id="act">${nextStepLabel()}</button>
+      ${shareBtn("📤 Share progress so far")}
       ${autoOn() ? `<p class="muted" id="sp-auto" style="text-align:center"></p><button class="btn btn-ghost" id="sp-pause">⏸ Pause</button>` : ""}`;
     if (tip) cheer(tip.level, app.querySelector("#cheer"), "speak");
     app.querySelector("#act").onclick = completeStep;
@@ -2034,6 +2302,8 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
     const all = !next;
     let extra = "";
     if (tdy.ahh.length) extra = `<p style="text-align:center">${t("longestToday", { s: Math.max(...tdy.ahh).toFixed(1) })}</p>`;
+    const lvMsg = all ? adaptLoudness() : "";
+    if (lvMsg) extra += `<p class="coach good">${esc(lvMsg)}</p>`;
     app.innerHTML = `
       <div class="card" style="text-align:center">
         <div class="celebrate" aria-hidden="true">${all ? "🌼" : "👏"}</div>
@@ -2042,6 +2312,7 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
         <p class="muted">${all ? (S.name ? esc(S.name) + ", " : "") + t("wonderful") : t("keepGoing")}</p>
       </div>
       ${next ? `<button class="btn btn-primary btn-big" id="next">${t("next")}: ${exT(next.id).name}</button>` : ""}
+      ${shareBtn()}
       <button class="btn btn-ghost" id="home">${t("backHome")}</button>`;
     if (all) track("all-done");
     if (all) speak(t("allDone") + " " + t("wonderful"));
@@ -2095,6 +2366,8 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
         <label for="s-mine">${t("myPhrases")}<textarea id="s-mine">${esc(S.mine.join("\n"))}</textarea></label>
         <button class="btn btn-primary" id="save">${t("save")}</button>
       </div>
+      ${reminderCard()}
+      ${backupCard()}
       <div class="card" id="about-card">
         <h3>${t("aboutTitle")}</h3>
         ${S.agreedAt ? `<p class="note">${t("agreedOn", { date: new Date(S.agreedAt).toLocaleDateString() })}</p>` : ""}
@@ -2121,12 +2394,15 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
     app.querySelector("#s-rounds").value = String(S.moveRounds || 0);
     app.querySelector("#s-coach").checked = S.coach !== false;
     if (app.querySelector("#s-ai")) app.querySelector("#s-ai").checked = S.aiCheer === true;
+    wireReminder(); wireBackup();
     app.querySelector("#s-recheck").onclick = () => { S.tab = "move"; moveCheck(); };
     app.querySelector("#s-phrases").value = S.phraseMode;
     app.querySelector("#back").onclick = home;
     app.querySelector("#save").onclick = () => {
       S.name = app.querySelector("#s-name").value.trim();
-      S.target = app.querySelector("#s-target").value;
+      const tg = app.querySelector("#s-target").value;
+      if (tg !== S.target) S.loudSince = DAY(-1);
+      S.target = tg;
       if (sp.value !== S.practice) track("practice-" + sp.value);
       S.practice = sp.value; S.withEnglish = se.checked;
       S.script = app.querySelector("#s-script").value;
