@@ -78,6 +78,26 @@ Based on neuroplasticity principles: practice a little harder than last time, bu
   a row add about 10% more time or repetitions (up to +30%, or +20% for MS); "Too hard" steps back
   right away. Falls answers still keep Move seated.
 
+### 📞 Phone chat and Chat with me
+
+- The last Speak exercise is a phone-style chat: the app asks 3 questions out loud (2 with MS) in
+  the practice language and the person answers in their own words, up to 90 seconds each. If an
+  answer is short, it asks "Tell me more". This practises carrying the loud voice into real talk.
+- **📞 Chat with me** on the Speak home: questions any time, as often as the person likes.
+- Changes for next time, shown as "🧠 Changed for today" on the Speak home:
+  - Softer voice in chat: one more round of Long "Ahh".
+  - Long answers two days running: questions that invite longer stories.
+  - Optional clarity check under 60% two days running: phrases and reading focus on slow, clear speech.
+- **Optional clarity check** (Settings, off by default): the phone's speech-to-text (Google or
+  Apple) scores how many words of each phrase it understood and shows what it heard in chat.
+  Only the score is kept, on the device.
+
+### 🚶 Get moving
+
+For feeling stuck to the floor when starting, stopping or turning (freezing). A steady beat
+(60 to 130 steps a minute, with LEFT / RIGHT on screen), rocking side to side and a big first
+step over an imagined line: cueing tricks physical therapists teach. On every home screen.
+
 ### 📊 My week, sharing, reminders and backup
 
 - **📊 My week:** days practised per tab, the "Ahh" chart, and the current goals and levels.

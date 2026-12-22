@@ -97,6 +97,13 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .grid14 td { text-align: center; padding: 3px 0; color: var(--teal); }
 .grid14 td.no { color: var(--line); }
 .goal { text-align: center; font-weight: 600; }
+.quick { grid-template-columns: repeat(3, 1fr); }
+.quick .btn { padding: 8px 6px; font-size: .95rem; }
+.steps { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; font-size: 1.1rem; }
+.foot { font-size: 3.2rem; text-align: center; font-family: var(--display); font-weight: 700; min-height: 1.4em; }
+.tempo { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; text-align: center; }
+.heard { background: var(--teal-soft); border-radius: var(--radius); padding: 10px 14px; }
+.adapt { background: var(--teal-soft); border-radius: var(--radius); padding: 12px 14px; display: grid; gap: 6px; }
 .share-links { display: grid; gap: 8px; }
 label.btn, a.btn { border-radius: var(--radius); cursor: pointer; text-decoration: none; box-sizing: border-box; }
 @media print {
@@ -226,7 +233,7 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
         termsPoints: ["This is a free practice tool for general voice, speaking and gentle physical activity. It is not a prescription, not medical advice and not a medical device.", "Physical exercise can cause falls or injury. Use a sturdy chair or counter for support and have someone nearby if you feel unsteady.", "Check with your medical practitioner before starting, and follow their advice over this app.", "Stop if you feel pain, strain, dizziness, chest discomfort or shortness of breath.", "If speech suddenly becomes slurred or hard to understand, call your local emergency number right away. It can be a sign of a stroke.", "You use this app at your own risk. To the fullest extent permitted by law, its creator is not liable for any injury, loss or unintended consequence.", "Your name and practice history stay on this device."],
         showFull: "Read the full terms and privacy notice", checkAge: "I am 18 or older, or I am a caregiver setting this up for an adult.", checkAgree: "I have read and agree to these terms. I understand this is not medical advice and I use this app at my own risk.",
         agreeBtn: "I agree", declineBtn: "I do not agree", declined: "Speak & Move can only be used after you agree to these terms. If you are unsure, talk to your doctor or speech specialist first. You can come back anytime.", agreedOn: "You agreed to these terms on {date}.",
-        privacy: ["Your name, phrases, settings and practice history are saved only on this device. They are never sent to us or anyone else. Clearing your browser data deletes them.", "On the public website, an anonymous visitor counter (GoatCounter) counts page visits, which exercises are finished, and which practice language is chosen. It uses no cookies and does not record your name, phrases, practice style or anything you type. Your IP address is not stored.", "The spoken coach tips are worked out on this device from the loudness meter. Your voice is never recorded or sent anywhere.", "Optional AI-written encouragement is off unless you turn it on in Settings. When it is on, the app sends only your practice language, whether it was voice or movement practice, and how loud the round was (strong, partly or quiet) to a Cloudflare Workers AI service, which writes one short line of encouragement. No name, recording, phrases, practice style or health details are sent. Cloudflare receives your IP address to deliver the request; we do not store it. AI-written lines can be imperfect and are not advice.", "There are no accounts, ads or tracking across other websites. Questions: open an issue at github.com/speechpractice/speechpractice.github.io."], aboutLink: "Read about safety",
+        privacy: ["Your name, phrases, settings and practice history are saved only on this device. They are never sent to us or anyone else. Clearing your browser data deletes them.", "On the public website, an anonymous visitor counter (GoatCounter) counts page visits, which exercises are finished, and which practice language is chosen. It uses no cookies and does not record your name, phrases, practice style or anything you type. Your IP address is not stored.", "The spoken coach tips and phone-chat talking time are worked out on this device from the loudness meter. Your voice is never recorded or sent anywhere, unless you turn on the optional clarity check.", "The optional clarity check is off unless you turn it on in Settings. When it is on, your phone's own speech-to-text service (run by Google or Apple, under their privacy policy) turns your voice into words during phrases, reading and phone chat. The app compares the words on this device and keeps only a score. The words are not saved and are not sent to us.", "Optional AI-written encouragement is off unless you turn it on in Settings. When it is on, the app sends only your practice language, whether it was voice or movement practice, and how loud the round was (strong, partly or quiet) to a Cloudflare Workers AI service, which writes one short line of encouragement. No name, recording, phrases, practice style or health details are sent. Cloudflare receives your IP address to deliver the request; we do not store it. AI-written lines can be imperfect and are not advice.", "There are no accounts, ads or tracking across other websites. Questions: open an issue at github.com/speechpractice/speechpractice.github.io."], aboutLink: "Read about safety",
         about: ["Intended purpose: Speak & Move is intended to help adults keep a regular habit of general voice, speaking and gentle physical activity practice for everyday wellbeing. It is not intended to diagnose, prevent, monitor, treat or alleviate any disease, injury or disability, and it does not replace or direct any professional care.", "This is not a prescription and not medical advice. Check with your medical practitioner for medical advice about your condition and treatment.", "It is not a medical device. It has not been reviewed, cleared or approved by any health regulator, such as the FDA (US), CDSCO (India), or regulators in the EU, UK, Canada or Australia.", "Practice styles adjust pacing, the number of rounds and which exercises are shown. They are not treatment plans for any condition.", "Physical exercise carries a risk of falls and injury. Use a sturdy chair or counter for support, clear the floor, and have someone nearby if you feel unsteady. Use the seated routine if you have fallen recently or feel unsteady. The exercise safety check is a simple guide, not a medical assessment.", "The loudness meter is a rough practice guide from your phone's microphone. It is not a calibrated measurement and should not be used for medical decisions.", "Talk to your doctor or speech specialist before starting, and follow their advice over this app. This matters most after a recent stroke, surgery or injury.", "Stop and rest if you feel pain, strain, dizziness, faintness, chest discomfort or unusual shortness of breath.", "This app is for adults. It is not designed for children, ALS (motor neurone disease), stuttering, or trouble finding words (aphasia). Ask a speech specialist for exercises suited to those.", "Healthcare professionals who recommend this app should first check the rules of their local regulator and professional body, and follow their own clinical judgment.", "Use at your own risk. To the fullest extent permitted by law, the creator of this app is not liable for any injury, loss or unintended consequence arising from its use. Nothing here limits rights you have, or liability that cannot be limited, under the law of your country.", "The exercises are common voice-practice and general fitness exercises. The app is independent and not affiliated with or endorsed by any commercial voice or exercise program."],
         home: "‹ Home", of: "{i} of {n}", times: "{n} times", toSay: "{n} to say", hear: "🔊 Read this to me", begin: "Begin",
         soft: "soft", target: "target", loud: "loud",
@@ -254,6 +261,7 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
         ptk: { name: "Pa-Ta-Ka", short: "Lips and tongue workout", how: "Say each sound clearly and loud. Move your lips and tongue in a big way.", tip: "Clear first, then faster." },
         phrases: { name: "Everyday phrases", short: "Things you say every day", how: "Read each sentence out loud, as if the person is in the next room.", tip: "Same loud voice as your “Ahh”." },
         read: { name: "Read aloud", short: "Short sentences, loud voice", how: "Read each sentence out loud. Take a breath before you start each one.", tip: "Breathe in, then speak big." },
+        chat: { name: "📞 Phone chat", short: "Answer questions in your own words", how: "The app will ask you a few questions, like a friend on the phone. Answer out loud in your own words, as long as you like. Use your big, loud voice, the same as in practice.", tip: "Think loud, and take a breath before each sentence." },
         breath: { name: "One breath, one sentence", short: "Breathe, then say it all on one breath", how: "Take a calm breath into your belly. Say the whole sentence on that one breath, loud and clear. Stop, breathe again, then go on.", tip: "Breathe before you speak, not in the middle." }
       },
       phrases: ["Good morning!", "I would like a cup of tea, please.", "Hello! How are you today?", "Thank you very much!", "Please call my family.", "What is for lunch today?", "I am feeling good today.", "Where are my glasses?", "Let's go for a walk.", "Can you turn on the TV?", "Can you hear me?", "Please speak a little slower.", "I need some help, please.", "What time is it?", "I'm going to take a short rest.", "Can you open the window?", "The food is delicious.", "Please pass the salt.", "I would like some water.", "Let's call the family tonight.", "What is the weather like today?", "I took my medicine.", "See you tomorrow!", "Happy birthday!", "Where did I put my phone?", "Please turn up the volume.", "I'm a little tired today.", "Come and sit with me.", "That's a good idea!", "Good night, sleep well."],
@@ -400,7 +408,7 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
 
   const L = () => LANGS.en;
   const t = (k, v) => String(L().ui[k]).replace(/\{(\w+)\}/g, (_, x) => v && v[x] !== undefined ? v[x] : "");
-  const exT = (id) => Object.assign({}, L().ex[id], (EX_FOR[S.condition] || {})[id]);
+  const exT = (id) => Object.assign({}, L().ex[id], (EX_FOR[S.condition] || {})[id], speakAdapt().clear ? (CLEAR_EX[id] || {}) : {});
   const toItems = (arr, lang) => arr.map((x) => { const [text, sound, meaning] = x.split("|"); return { text, sound, meaning, lang }; });
   // Everyday phrases: the first 4 of each language every day, plus 6 that rotate.
   // The rotation is seeded by the date, so the day's set stays the same if the app is reopened.
@@ -443,7 +451,8 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
     ptk: { id: "ptk", type: "prompt", items: () => toItems(S.script === "latin" ? PTK : (LANGS[S.practice].ptk || PTK), S.practice) },
     phrases: { id: "phrases", type: "prompt", items: () => practiceItems("phrases") },
     read: { id: "read", type: "prompt", items: () => practiceItems("reading") },
-    breath: { id: "breath", type: "prompt", items: () => practiceItems("reading") }
+    breath: { id: "breath", type: "prompt", items: () => practiceItems("reading") },
+    chat: { id: "chat", type: "prompt", chat: true, items: () => chatItems() }
   };
   // Each condition gets the exercises its research points to:
   //  - Parkinson's: loudness first (sustained "Ahh"), pitch range, then loud speech.
@@ -452,12 +461,12 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
   //  - MS: short sessions to avoid fatigue, with breath support and fewer rounds.
   //  - Aging voice: sustained tones and pitch slides plus loud functional phrases.
   const PLANS = {
-    pd:      { minutes: 20, steps: [["ahh"], ["high"], ["low"], ["count"], ["ptk"], ["phrases"], ["read"]] },
-    stroke:  { minutes: 15, steps: [["ahh"], ["ptk"], ["count"], ["phrases"], ["read"]] },
-    tbi:     { minutes: 15, steps: [["breath", { limit: 5 }], ["ahh"], ["ptk"], ["phrases"]] },
-    ms:      { minutes: 10, steps: [["breath", { limit: 3 }], ["ahh", { reps: 3 }], ["phrases"]] },
-    aging:   { minutes: 15, steps: [["ahh"], ["high"], ["low"], ["phrases"], ["read"]] },
-    general: { minutes: 20, steps: [["ahh"], ["high"], ["low"], ["count"], ["ptk"], ["phrases"], ["read"]] }
+    pd:      { minutes: 23, steps: [["ahh"], ["high"], ["low"], ["count"], ["ptk"], ["phrases"], ["read"], ["chat"]] },
+    stroke:  { minutes: 18, steps: [["ahh"], ["ptk"], ["count"], ["phrases"], ["read"], ["chat"]] },
+    tbi:     { minutes: 18, steps: [["breath", { limit: 5 }], ["ahh"], ["ptk"], ["phrases"], ["chat"]] },
+    ms:      { minutes: 13, steps: [["breath", { limit: 3 }], ["ahh", { reps: 3 }], ["phrases"], ["chat"]] },
+    aging:   { minutes: 18, steps: [["ahh"], ["high"], ["low"], ["phrases"], ["read"], ["chat"]] },
+    general: { minutes: 23, steps: [["ahh"], ["high"], ["low"], ["count"], ["ptk"], ["phrases"], ["read"], ["chat"]] }
   };
   // Instructions that change by condition (anything not listed uses the standard text).
   const EX_FOR = {
@@ -486,7 +495,7 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
   function buildPlan() {
     EX = (PLANS[S.condition] || PLANS.pd).steps.map(([id, opts]) => Object.assign({}, ALL_EX[id], opts || {}));
   }
-  const repsFor = (ex) => ex.reps;
+  const repsFor = (ex) => ex.reps + (ex.id === "ahh" && speakAdapt().extraAhh ? 1 : 0);
   const condText = () => COND_TEXT.en;
   function condOptions() {
     return CONDITIONS.map((c) => `<option value="${c}">${esc(condText().names[c])}</option>`).join("");
@@ -599,6 +608,7 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
     if (sp[0] || tdy.ahh.length) lines.push(`🗣️ Speak: ${part(sp)}${tdy.ahh.length ? ` · longest “Ahh” ${Math.max(...tdy.ahh).toFixed(1)} s` : ""}`);
     if (mv[0]) lines.push(`🏃 Move: ${part(mv)}${tdy.moveFeel ? ` · felt ${FEEL[tdy.moveFeel].slice(2).trim()}` : ""}`);
     if (hd[0]) lines.push(`✋ Hands: ${part(hd)}${tdy.handFeel ? ` · felt ${FEEL[tdy.handFeel].slice(2).trim()}` : ""}`);
+    if (tdy.chat && tdy.chat.talk >= 10) lines.push(`📞 Phone chat: talked about ${Math.max(1, Math.round(tdy.chat.talk / 60))} min`);
     if (lines.length === 1) lines.push("Not started yet today.");
     const st = anyStreak();
     lines.push(`This week: practised ${anyWeek(0)} of 7 days${st > 1 ? ` · 🔥 ${st}-day streak` : ""}`);
@@ -733,7 +743,10 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
           <li>Loudness goal: ${esc(loudName)}</li>
           <li>Move: ${moveRounds()} round${moveRounds() > 1 ? "s" : ""}, ${levelText("move")}</li>
           <li>Hands: ${levelText("hands")}</li>
+          <li>Phone chat this week: about ${Math.round([0,1,2,3,4,5,6].reduce((a, i) => a + ((S.history[DAY(i)] || {}).chat || { talk: 0 }).talk, 0) / 60)} minutes of talking</li>
+          ${(() => { const d = [0,1,2,3,4,5,6].map((i) => (S.history[DAY(i)] || {}).clar).filter((x) => x && x.n); if (!d.length) return ""; const n = d.reduce((a, x) => a + x.n, 0), sum = d.reduce((a, x) => a + x.sum, 0); return `<li>Clarity check: the phone understood about ${Math.round(sum / n * 100)}% of the words</li>`; })()}
         </ul>
+        ${speakAdapt().notes.length ? `<p class="note">🧠 ${esc(speakAdapt().notes.join(" "))}</p>` : ""}
         <p class="note">A home practice log, not a medical record. Share it with family, a carer or a therapist if you wish.</p>
       </div>
       ${shareBtn()}
@@ -743,6 +756,130 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
     app.querySelector("#back").onclick = home;
     app.querySelector("#rp-print").onclick = () => window.print();
     wireReminder(); wireBackup();
+  }
+
+  // ---------- Speak: changes for next time, from how phone chat and phrases went ----------
+  // - Softer voice in phone chat last time: one more round of Long "Ahh" today.
+  // - Lots of talking in phone chat: questions that invite longer stories.
+  // - Optional clarity check found words hard to understand: phrases and reading focus on slow, clear speech.
+  const CLEAR_EX = {
+    phrases: { name: "Slow, clear phrases", short: "Every sound clear, then normal speed", how: "Say each phrase slowly, one syllable at a time, like tapping a beat. Make every sound clear. Then say it once more at your normal speed, still clear and strong.", tip: "Clear first, then speed." },
+    read: { how: "Read each sentence slowly. Pause at each comma and full stop, and make every sound clear.", tip: "Slow and clear." }
+  };
+  function recentDays(has, n) {
+    const out = [];
+    for (let i = 1; i <= 14 && out.length < n; i++) { const h = S.history[DAY(i)]; if (h && has(h)) out.push(h); }
+    return out;
+  }
+  let adaptCache = null;
+  function speakAdapt() {
+    if (adaptCache && adaptCache.day === dayKey() && adaptCache.n === Object.keys(S.history).length) return adaptCache.v;
+    const v = { notes: [] };
+    const loud = recentDays((h) => h.chat && h.chat.v >= 100, 1)[0];
+    if (loud && loud.chat.l / loud.chat.v < 0.45) { v.extraAhh = true; v.notes.push("Your voice was softer in phone chat last time, so today adds one more round of Long “Ahh”. Think loud!"); }
+    const talk = recentDays((h) => h.chat && h.chat.q > 0, 2);
+    if (talk.length === 2 && talk.every((h) => h.chat.talk / h.chat.q >= 15)) { v.chatOpen = true; v.notes.push("You talked a lot in phone chat, so today's questions invite longer stories."); }
+    const clar = recentDays((h) => h.clar && h.clar.n >= 3, 2);
+    if (clar.length === 2) {
+      const pct = Math.round(clar.reduce((a, h) => a + h.clar.sum / h.clar.n, 0) / 2 * 100);
+      if (pct < 60) { v.clear = true; v.notes.push(`The phone understood about ${pct}% of your words last time, so today's phrases focus on slow, clear speech.`); }
+    }
+    adaptCache = { day: dayKey(), n: Object.keys(S.history).length, v };
+    return v;
+  }
+  // Today's phone-chat questions: the same set all day, changing each day.
+  function chatItems(free) {
+    const lang = CHAT[S.practice] ? S.practice : "en", c = CHAT[lang];
+    const open = speakAdapt().chatOpen, n = free ? 8 : S.condition === "ms" ? 2 : 3;
+    let list;
+    if (free) list = seededShuffle(c.simple.slice(1).concat(c.open), dayKey() + "free");
+    else if (open) list = seededShuffle(c.open, dayKey() + "chat");
+    else list = [c.simple[0]].concat(seededShuffle(c.simple.slice(1).concat(c.open.slice(0, 1)), dayKey() + "chat"));
+    return toItems(list.slice(0, n), lang);
+  }
+  const chatDay = () => { const tdy = today(); tdy.chat = tdy.chat || { q: 0, talk: 0, v: 0, l: 0 }; return tdy.chat; };
+
+  // ---------- optional clarity check (off unless turned on in Settings) ----------
+  // Uses the phone's own speech-to-text (run by Google or Apple) to see how many words of a
+  // phrase it understood. Only a score is kept, on this device. Words are never saved.
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const sttOn = () => !!SR && S.stt === true;
+  let rec = null;
+  function recStart(lang, target) {
+    recStop();
+    if (!sttOn()) return null;
+    const item = { lang, target, text: "" };
+    try {
+      const r = new SR(); r.lang = (LANGS[lang] || LANGS.en).tts; r.continuous = true; r.interimResults = false;
+      r.onresult = (e) => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) item.text += " " + e.results[i][0].transcript; };
+      r.onerror = () => {}; r.onend = () => { if (rec && rec.r === r) { try { r.start(); } catch (x) {} } };
+      r.start(); rec = { r, item };
+    } catch (e) { rec = null; }
+    return item;
+  }
+  function recStop(done) {
+    const cur = rec; rec = null;
+    if (!cur) return;
+    try { cur.r.stop(); } catch (e) {}
+    if (done) setTimeout(() => done(cur.item), 1200);
+  }
+  const words = (x, lang) => { const t0 = String(x || "").toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " "); return lang === "zh" ? [...t0.replace(/\s/g, "")] : t0.split(/\s+/).filter(Boolean); };
+  function scoreItem(item) {
+    if (!item || !item.target) return;
+    const want = words(item.target, item.lang), got = new Set(words(item.text, item.lang));
+    if (!want.length) return;
+    const tdy = today(); tdy.clar = tdy.clar || { n: 0, sum: 0 };
+    tdy.clar.n++; tdy.clar.sum += want.filter((w) => got.has(w)).length / want.length; save();
+  }
+
+  // ---------- Get moving: a beat to step to when the feet feel stuck ----------
+  // Feeling stuck to the floor when starting, stopping or turning ("freezing") is common with
+  // Parkinson's. A steady beat, rocking side to side and a big first step over an imagined line
+  // are cueing tricks physical therapists teach (for example the RESCUE trial, Nieuwboer 2007).
+  let beat = null;
+  function beatStop() { if (beat) { clearInterval(beat.id); try { beat.ctx && beat.ctx.close(); } catch (e) {} beat = null; } }
+  function beatStart(bpm, onTick) {
+    beatStop();
+    const AC = window.AudioContext || window.webkitAudioContext;
+    let ctx = null; try { ctx = new AC(); } catch (e) {}
+    let n = 0;
+    const click = () => {
+      n++; onTick(n);
+      if (!ctx) return;
+      const o = ctx.createOscillator(), g = ctx.createGain(), t0 = ctx.currentTime;
+      o.frequency.value = n % 2 ? 880 : 660;
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.7, t0 + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.12);
+      o.connect(g); g.connect(ctx.destination); o.start(t0); o.stop(t0 + 0.14);
+    };
+    beat = { ctx, id: setInterval(click, 60000 / bpm) }; click();
+  }
+  function getMoving() {
+    stopTimer(); current = null; track("get-moving");
+    const bpm = () => S.bpm || 90;
+    app.innerHTML = `
+      <div class="top"><button class="icon-btn" id="back">${t("home")}</button><h1>🚶 Get moving</h1></div>
+      <div class="card">
+        <div class="foot" id="gm-foot" aria-live="off">👣</div>
+        <button class="btn btn-primary btn-big" id="gm-go">▶ Start the beat</button>
+        <p style="font-size:1.15rem"><b>When your feet feel stuck to the floor:</b></p>
+        <ol class="steps">
+          <li><b>Stop and stand tall.</b> Hold something steady if you can.</li>
+          <li><b>Rock</b> your weight from one foot to the other with the beat.</li>
+          <li><b>Look ahead</b> and imagine a line on the floor in front of you.</li>
+          <li><b>Take a big first step</b> over the line, heel first, and keep stepping with the beat. Count out loud: “one, two”.</li>
+        </ol>
+        <div class="tempo"><button class="btn btn-ghost" id="gm-slow">− Slower</button><span><b id="gm-bpm" style="font-size:1.4rem">${bpm()}</b><br><small>steps a minute</small></span><button class="btn btn-ghost" id="gm-fast">+ Faster</button></div>
+        <p class="note">To turn around, walk in a wide half-circle instead of twisting on the spot. Practise starting and stopping with the beat a few times a day, so it is easy to use when you need it.</p>
+      </div>
+      <div class="safety"><p><b>Safety:</b> have someone with you if you feel unsteady, and use a walking aid if you have one. Freezing can cause falls, so talk to your doctor or physiotherapist about it. They can suggest the cues that work best for you.</p></div>`;
+    const foot = app.querySelector("#gm-foot"), go = app.querySelector("#gm-go"), lbl = app.querySelector("#gm-bpm");
+    const tick = (n) => { foot.textContent = n % 2 ? "🦶 LEFT" : "RIGHT 🦶"; };
+    const run = () => { beatStart(bpm(), tick); wake(); go.textContent = "⏸ Stop the beat"; };
+    go.onclick = () => { if (beat) { beatStop(); go.textContent = "▶ Start the beat"; foot.textContent = "👣"; } else run(); };
+    const setBpm = (d) => { S.bpm = Math.min(130, Math.max(60, bpm() + d)); save(); lbl.textContent = S.bpm; if (beat) run(); };
+    app.querySelector("#gm-slow").onclick = () => setBpm(-5);
+    app.querySelector("#gm-fast").onclick = () => setBpm(5);
+    app.querySelector("#back").onclick = () => { beatStop(); home(); };
   }
 
   // ---------- microphone ----------
@@ -809,9 +946,12 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
   // ---------- rendering ----------
   const app = document.getElementById("app");
   app.addEventListener("click", (e) => {
-    const b = e.target.closest && e.target.closest(".share-prog, .open-report");
+    const b = e.target.closest && e.target.closest(".share-prog, .open-report, .open-moving, .open-chat");
     if (!b) return;
-    if (b.classList.contains("open-report")) report(); else shareProgress(b);
+    if (b.classList.contains("open-report")) report();
+    else if (b.classList.contains("open-moving")) getMoving();
+    else if (b.classList.contains("open-chat")) startChat();
+    else shareProgress(b);
   });
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   let current = null;
@@ -820,7 +960,7 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
   function greeting() { const h = new Date().getHours(); return t(h < 12 ? "morning" : h < 17 ? "afternoon" : "evening"); }
 
   function home() {
-    stopTimer(); current = null;
+    stopTimer(); beatStop(); recStop(); current = null; if (session && session.free) session = null;
     if (S.tab === "move") return moveHome();
     if (S.tab === "hands") return handsHome();
     const tdy = today();
@@ -831,6 +971,7 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
       <div class="card">
         <div><h2>${doneCount === EX.length ? t("allDoneToday") : t("today")}</h2>
         <p class="muted">${t("doneOf", { d: doneCount, n: EX.length, m: (PLANS[S.condition] || PLANS.pd).minutes })}</p></div>
+        ${speakAdapt().notes.length ? `<div class="adapt"><b>🧠 Changed for today</b>${speakAdapt().notes.map((x) => `<span>${esc(x)}</span>`).join("")}</div>` : ""}
         ${next ? `<button class="btn btn-primary btn-big pulse" id="go">${doneCount || Object.keys(tdy.prog || {}).length ? t("cont") : t("start")}: ${exT(next.id).name}</button>`
                : `<button class="btn btn-ghost" id="again">${t("again")}</button>`}
         <ul class="ex-list">
@@ -838,6 +979,12 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
             <span class="chk" aria-hidden="true">${tdy.done[e.id] ? "✓" : ""}</span>
             <span class="t"><b>${exT(e.id).name}</b><small>${exT(e.id).short}${!tdy.done[e.id] && tdy.prog && tdy.prog[e.id] ? ` · ${tdy.prog[e.id]}/${repsFor(e)} rounds` : ""}</small></span></button></li>`).join("")}
         </ul>
+      </div>
+
+      <div class="card">
+        <h2>📞 Chat with me</h2>
+        <p class="muted">Like a phone call: the app asks you questions and you talk, as long as you like. Any time, as often as you like.</p>
+        <button class="btn btn-teal btn-big open-chat">📞 Start a chat</button>
       </div>
 
       <div class="card">
@@ -1034,7 +1181,7 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
         <div><p class="eyebrow">Speak &amp; Move</p><h1>${greeting()}${S.name ? ", " + esc(S.name) : ""}</h1></div>
         <div class="top-actions"><button class="icon-btn" id="refresh" aria-label="Refresh the app" title="Refresh the app">🔄</button><button class="icon-btn" id="settings" aria-label="${t("settings")}">⚙️</button></div>
       </div>
-      <div class="quick"><button class="btn btn-ghost open-report">📊 My week</button><button class="btn btn-ghost share-prog">📤 Share</button></div>`;
+      <div class="quick"><button class="btn btn-ghost open-report">📊 My week</button><button class="btn btn-ghost share-prog">📤 Share</button><button class="btn btn-ghost open-moving">🚶 Get moving</button></div>`;
   }
   const moveSafetyBox = () => `<div class="safety">
       <p><b>Before you move:</b> use a sturdy chair with no wheels, clear the floor, and keep water nearby. Have someone nearby if you feel unsteady. Stop right away if you feel chest pain, dizziness, faintness, unusual shortness of breath or pain.</p>
@@ -1895,6 +2042,16 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
     session = { steps, k, seen: {} };
     micUp(); wake(); runStep();
   }
+  // Chat any time: phone-chat questions only, as long as the person likes.
+  function startChat() {
+    track("chat-free");
+    session = { steps: [{ id: "chat", r: 0, of: 1 }], k: 0, seen: { chat: true }, free: true };
+    micUp(); wake();
+    const ex = EX.find((e) => e.id === "chat") || ALL_EX.chat;
+    current = { ex, step: session.steps[0], phase: "intro", i: 0 };
+    current.items = chatItems(true); current.total = current.items.length;
+    rep();
+  }
   function runStep() {
     stopTimer();
     const st = session.steps[session.k];
@@ -1905,6 +2062,7 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
     if (!session.seen[st.id] && (st.r === 0 || (prog()[st.id] || 0) === st.r)) intro(ex); else rep();
   }
   function completeStep() {
+    if (session && session.free) { session = null; return chatDone(); }
     const st = session.steps[session.k];
     const p = prog(); p[st.id] = Math.max(p[st.id] || 0, st.r + 1);
     if (p[st.id] >= st.of) { today().done[st.id] = true; track("done-" + st.id); }
@@ -1998,7 +2156,8 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
       else { say.textContent = t("great"); say.className = "meter-say good"; }
     }
     if (current && current.phase === "holding" && !coachTalking()) holdAuto(v);
-    if (current && current.phase === "ready" && current.ex.type === "prompt" && autoOn() && mic.state === "on") promptAuto(v);
+    if (current && current.phase === "ready" && current.ex.type === "prompt" && !current.ex.chat && autoOn() && mic.state === "on") promptAuto(v);
+    if (current && current.phase === "chat") chatAuto(v);
     if (current && current.cv && measuring() && !coachTalking()) {
       const lv = todayLv();
       if (v > 0.15) { current.cv.voiced++; lv.v++; if (v >= tgt) { current.cv.loud++; lv.l++; } }
@@ -2015,6 +2174,45 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
   };
   // Short encouragement in each practice language: "text|English letters|English meaning".
   // great/ok/low follow the loudness meter; move is said after a movement exercise.
+  // ---------- Phone chat: questions to answer in your own words ----------
+  // Practising real conversation helps practice carry over into everyday talk. Level 1 asks
+  // everyday questions; level 2 invites longer stories. Each entry is "text|pronunciation|English".
+  // Translations need a native speaker's check.
+  const CHAT = {
+    en: { simple: ["Hello! How are you feeling today?||", "What did you eat for breakfast today?||", "What is the weather like where you are today?||", "Who did you talk to today?||"],
+          open: ["Tell me about your favourite festival and how you celebrate it.||", "Tell me about a happy memory from when you were young.||", "Tell me about your family.||", "If you could visit any place, where would you go, and why?||"],
+          more: "That's lovely. Tell me more.||" },
+    ta: { simple: ["வணக்கம்! இன்னைக்கு எப்படி இருக்கீங்க?|Vanakkam! Innaikku eppadi irukkeenga?|Hello! How are you feeling today?", "இன்னைக்கு காலையில என்ன சாப்பிட்டீங்க?|Innaikku kaalaiyila enna saappitteenga?|What did you eat for breakfast today?", "உங்க ஊர்ல இன்னைக்கு வானிலை எப்படி இருக்கு?|Unga oorla innaikku vaanilai eppadi irukku?|What is the weather like where you are today?", "இன்னைக்கு யார்கிட்ட பேசினீங்க?|Innaikku yaarkitta pesineenga?|Who did you talk to today?"],
+          open: ["உங்களுக்கு பிடிச்ச பண்டிகை எது? அதை எப்படி கொண்டாடுவீங்க?|Ungalukku pidicha pandigai edhu? Adhai eppadi kondaaduveenga?|Tell me about your favourite festival and how you celebrate it.", "நீங்க சின்ன வயசுல இருந்தப்போ நடந்த ஒரு சந்தோஷமான நினைவை சொல்லுங்க.|Neenga chinna vayasula irundhappo nadandha oru sandhoshamaana ninaivai sollunga.|Tell me about a happy memory from when you were young.", "உங்க குடும்பத்தைப் பத்தி சொல்லுங்க.|Unga kudumbaththai paththi sollunga.|Tell me about your family.", "எந்த ஊருக்கு வேணும்னாலும் போகலாம்னா, எங்க போவீங்க? ஏன்?|Endha oorukku venumnaalum pogalaamnaa, enga poveenga? Yen?|If you could visit any place, where would you go, and why?"],
+          more: "ரொம்ப நல்லா இருக்கு. இன்னும் கொஞ்சம் சொல்லுங்க.|Romba nallaa irukku. Innum konjam sollunga.|That's lovely. Tell me more." },
+    hi: { simple: ["नमस्ते! आज आप कैसा महसूस कर रहे हैं?|Namaste! Aaj aap kaisa mehsoos kar rahe hain?|Hello! How are you feeling today?", "आज नाश्ते में आपने क्या खाया?|Aaj naashte mein aapne kya khaaya?|What did you eat for breakfast today?", "आपके यहाँ आज मौसम कैसा है?|Aapke yahaan aaj mausam kaisa hai?|What is the weather like where you are today?", "आज आपने किससे बात की?|Aaj aapne kisse baat ki?|Who did you talk to today?"],
+          open: ["अपने पसंदीदा त्योहार के बारे में बताइए, आप उसे कैसे मनाते हैं?|Apne pasandeeda tyohaar ke baare mein bataaiye, aap use kaise manaate hain?|Tell me about your favourite festival and how you celebrate it.", "बचपन की कोई खुशी भरी याद सुनाइए।|Bachpan ki koi khushi bhari yaad sunaaiye.|Tell me about a happy memory from when you were young.", "अपने परिवार के बारे में बताइए।|Apne parivaar ke baare mein bataaiye.|Tell me about your family.", "अगर आप कहीं भी जा सकते, तो कहाँ जाते और क्यों?|Agar aap kahin bhi ja sakte, to kahaan jaate aur kyon?|If you could visit any place, where would you go, and why?"],
+          more: "बहुत अच्छा। थोड़ा और बताइए।|Bahut achchha. Thoda aur bataaiye.|That's lovely. Tell me more." },
+    zh: { simple: ["你好！今天感觉怎么样？|Nǐ hǎo! Jīntiān gǎnjué zěnmeyàng?|Hello! How are you feeling today?", "你今天早饭吃了什么？|Nǐ jīntiān zǎofàn chīle shénme?|What did you eat for breakfast today?", "你那里今天天气怎么样？|Nǐ nàlǐ jīntiān tiānqì zěnmeyàng?|What is the weather like where you are today?", "你今天和谁聊天了？|Nǐ jīntiān hé shéi liáotiān le?|Who did you talk to today?"],
+          open: ["说说你最喜欢的节日，你是怎么过的？|Shuōshuo nǐ zuì xǐhuan de jiérì, nǐ shì zěnme guò de?|Tell me about your favourite festival and how you celebrate it.", "说一个你年轻时的快乐回忆。|Shuō yí gè nǐ niánqīng shí de kuàilè huíyì.|Tell me about a happy memory from when you were young.", "说说你的家人吧。|Shuōshuo nǐ de jiārén ba.|Tell me about your family.", "如果可以去任何地方，你想去哪里？为什么？|Rúguǒ kěyǐ qù rènhé dìfang, nǐ xiǎng qù nǎlǐ? Wèishénme?|If you could visit any place, where would you go, and why?"],
+          more: "真好。再多说一点吧。|Zhēn hǎo. Zài duō shuō yìdiǎn ba.|That's lovely. Tell me more." },
+    es: { simple: ["¡Hola! ¿Cómo se siente hoy?||Hello! How are you feeling today?", "¿Qué desayunó hoy?||What did you eat for breakfast today?", "¿Qué tiempo hace hoy donde está?||What is the weather like where you are today?", "¿Con quién habló hoy?||Who did you talk to today?"],
+          open: ["Cuénteme sobre su fiesta favorita y cómo la celebra.||Tell me about your favourite festival and how you celebrate it.", "Cuénteme un recuerdo feliz de cuando era joven.||Tell me about a happy memory from when you were young.", "Cuénteme sobre su familia.||Tell me about your family.", "Si pudiera visitar cualquier lugar, ¿adónde iría y por qué?||If you could visit any place, where would you go, and why?"],
+          more: "¡Qué bonito! Cuénteme más.||That's lovely. Tell me more." },
+    ar: { simple: ["مرحبًا! كيف حالك اليوم؟|Marhaban! Kayfa haaluk al-yawm?|Hello! How are you feeling today?", "ماذا تناولت في الفطور اليوم؟|Maadha tanaawalt fil-futoor al-yawm?|What did you eat for breakfast today?", "كيف الطقس عندك اليوم؟|Kayf at-taqs indak al-yawm?|What is the weather like where you are today?", "مع من تحدثت اليوم؟|Ma'a man tahaddatht al-yawm?|Who did you talk to today?"],
+          open: ["حدثني عن عيدك المفضل وكيف تحتفل به.|Haddithni an eedak al-mufaddal wa kayfa tahtafil bih.|Tell me about your favourite festival and how you celebrate it.", "احكِ لي ذكرى سعيدة من أيام شبابك.|Ihki li dhikra sa'eeda min ayyaam shabaabak.|Tell me about a happy memory from when you were young.", "حدثني عن عائلتك.|Haddithni an aa'ilatak.|Tell me about your family.", "لو استطعت زيارة أي مكان، إلى أين ستذهب ولماذا؟|Law istata't ziyaarat ayy makaan, ila ayna satadhhab wa limaadha?|If you could visit any place, where would you go, and why?"],
+          more: "هذا جميل. أخبرني المزيد.|Hadha jameel. Akhbirni al-mazeed.|That's lovely. Tell me more." },
+    fr: { simple: ["Bonjour ! Comment vous sentez-vous aujourd'hui ?||Hello! How are you feeling today?", "Qu'avez-vous mangé au petit-déjeuner aujourd'hui ?||What did you eat for breakfast today?", "Quel temps fait-il chez vous aujourd'hui ?||What is the weather like where you are today?", "À qui avez-vous parlé aujourd'hui ?||Who did you talk to today?"],
+          open: ["Parlez-moi de votre fête préférée et de la façon dont vous la célébrez.||Tell me about your favourite festival and how you celebrate it.", "Racontez-moi un souvenir heureux de votre jeunesse.||Tell me about a happy memory from when you were young.", "Parlez-moi de votre famille.||Tell me about your family.", "Si vous pouviez visiter n'importe quel endroit, où iriez-vous, et pourquoi ?||If you could visit any place, where would you go, and why?"],
+          more: "C'est très joli. Dites-m'en plus.||That's lovely. Tell me more." },
+    bn: { simple: ["নমস্কার! আজ আপনি কেমন আছেন?|Nomoshkar! Aaj apni kemon achhen?|Hello! How are you feeling today?", "আজ সকালের জলখাবারে কী খেলেন?|Aaj shokaler jolkhabare ki khelen?|What did you eat for breakfast today?", "আপনার ওখানে আজ আবহাওয়া কেমন?|Apnar okhane aaj abhawa kemon?|What is the weather like where you are today?", "আজ কার সঙ্গে কথা বললেন?|Aaj kar shongge kotha bollen?|Who did you talk to today?"],
+          open: ["আপনার প্রিয় উৎসবের কথা বলুন, আপনি কীভাবে পালন করেন?|Apnar priyo utshober kotha bolun, apni kibhabe palon koren?|Tell me about your favourite festival and how you celebrate it.", "ছোটবেলার একটা আনন্দের স্মৃতির কথা বলুন।|Chhotobelar ekta anonder smritir kotha bolun.|Tell me about a happy memory from when you were young.", "আপনার পরিবারের কথা বলুন।|Apnar poribarer kotha bolun.|Tell me about your family.", "যদি যেকোনো জায়গায় যেতে পারতেন, কোথায় যেতেন আর কেন?|Jodi jekono jaygay jete parten, kothay jeten ar keno?|If you could visit any place, where would you go, and why?"],
+          more: "খুব সুন্দর। আরও একটু বলুন।|Khub shundor. Aro ektu bolun.|That's lovely. Tell me more." },
+    pt: { simple: ["Olá! Como você está se sentindo hoje?||Hello! How are you feeling today?", "O que você comeu no café da manhã hoje?||What did you eat for breakfast today?", "Como está o tempo aí onde você está hoje?||What is the weather like where you are today?", "Com quem você conversou hoje?||Who did you talk to today?"],
+          open: ["Fale sobre a sua festa favorita e como você a comemora.||Tell me about your favourite festival and how you celebrate it.", "Conte uma lembrança feliz de quando você era jovem.||Tell me about a happy memory from when you were young.", "Fale sobre a sua família.||Tell me about your family.", "Se você pudesse visitar qualquer lugar, aonde iria, e por quê?||If you could visit any place, where would you go, and why?"],
+          more: "Que bonito! Conte mais.||That's lovely. Tell me more." },
+    ru: { simple: ["Здравствуйте! Как вы себя чувствуете сегодня?|Zdravstvuyte! Kak vy sebya chuvstvuyete segodnya?|Hello! How are you feeling today?", "Что вы ели сегодня на завтрак?|Chto vy yeli segodnya na zavtrak?|What did you eat for breakfast today?", "Какая у вас сегодня погода?|Kakaya u vas segodnya pogoda?|What is the weather like where you are today?", "С кем вы сегодня разговаривали?|S kem vy segodnya razgovarivali?|Who did you talk to today?"],
+          open: ["Расскажите о своём любимом празднике и о том, как вы его отмечаете.|Rasskazhite o svoyom lyubimom prazdnike i o tom, kak vy yego otmechayete.|Tell me about your favourite festival and how you celebrate it.", "Расскажите о счастливом воспоминании из молодости.|Rasskazhite o schastlivom vospominanii iz molodosti.|Tell me about a happy memory from when you were young.", "Расскажите о своей семье.|Rasskazhite o svoyey semye.|Tell me about your family.", "Если бы вы могли поехать куда угодно, куда бы вы поехали и почему?|Yesli by vy mogli poyekhat kuda ugodno, kuda by vy poyekhali i pochemu?|If you could visit any place, where would you go, and why?"],
+          more: "Как хорошо. Расскажите ещё.|Kak khorosho. Rasskazhite yeshchyo.|That's lovely. Tell me more." },
+    id: { simple: ["Halo! Bagaimana perasaan Anda hari ini?||Hello! How are you feeling today?", "Apa yang Anda makan untuk sarapan hari ini?||What did you eat for breakfast today?", "Bagaimana cuaca di tempat Anda hari ini?||What is the weather like where you are today?", "Dengan siapa Anda berbicara hari ini?||Who did you talk to today?"],
+          open: ["Ceritakan tentang hari raya favorit Anda dan cara Anda merayakannya.||Tell me about your favourite festival and how you celebrate it.", "Ceritakan kenangan bahagia dari masa muda Anda.||Tell me about a happy memory from when you were young.", "Ceritakan tentang keluarga Anda.||Tell me about your family.", "Jika Anda bisa mengunjungi tempat mana saja, ke mana Anda akan pergi, dan mengapa?||If you could visit any place, where would you go, and why?"],
+          more: "Indah sekali. Ceritakan lebih banyak lagi.||That's lovely. Tell me more." }
+  };
   const CHEER = {
     en: { great: COACH.great.map((x) => x + "||"), ok: COACH.ok.map((x) => x + "||"), low: COACH.low.map((x) => x + "||"),
       move: ["Well done. Nice and steady.||", "Good work. Keep going at your own pace.||", "Lovely. Big, steady movements.||"] },
@@ -2061,7 +2259,7 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
   };
   const coachOn = () => S.coach !== false && mic.state === "on";
   const coachTalking = () => { try { return performance.now() < talkUntil && speechSynthesis.speaking; } catch (e) { return false; } };
-  const measuring = () => (current.phase === "holding") || (current.phase === "counting") || (current.phase === "ready" && current.ex.type === "prompt");
+  const measuring = () => (current.phase === "holding") || (current.phase === "counting") || (current.phase === "chat") || (current.phase === "ready" && current.ex.type === "prompt");
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
   // Returns how the round just finished went, or null if there was too little voice to judge.
   function coachTip() {
@@ -2134,6 +2332,7 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
   }
 
   function rep() {
+    if (current.ex.chat) return chatRep();
     const { ex, i } = current;
     current.phase = "ready";
     current.cv = { voiced: 0, loud: 0 };
@@ -2163,6 +2362,7 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
       <p class="muted" style="text-align:center">${esc(exT(ex.id).tip)}</p>`;
     centerStrip();
     app.querySelector("#back").onclick = home;
+    if (ex.type === "prompt" && (ex.id === "phrases" || ex.id === "read")) { const it = current.items[i]; recStart(it.lang, it.text); }
     const act = app.querySelector("#act");
     if (ex.type === "hold") act.onclick = () => { micUp(); current.phase === "holding" ? endHold() : startHold(act); };
     else if (ex.type === "timed") act.onclick = () => { stopTimer(); micUp(); startCountdown(act); };
@@ -2181,6 +2381,109 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
       if (mic.state === "on") hint.textContent = "Moves on by itself when you finish saying it.";
       else countdown(Math.round(5 + 0.15 * (it.text || "").length), (n) => { hint.textContent = `Next in ${n}s`; }, () => { coachAfterPrompt(); nextRep(); });
     }
+  }
+  // Phone chat: the question is asked out loud, then the person talks. With the microphone on,
+  // it moves on after they have talked and then stayed quiet for 3 seconds. If the answer was
+  // short, it asks once for more. Without the microphone, each question gets 45 seconds.
+  const MAX_ANSWER = 90;
+  function chatRep() {
+    stopTimer();
+    const { i } = current, it = current.items[i], free = session && session.free;
+    const latin = S.script === "latin" && it.sound, main = latin ? it.sound : it.text;
+    const dir = latin ? "ltr" : (LANGS[it.lang].dir || "ltr"), meaning = it.lang !== "en" ? it.meaning : "";
+    const heard = current.lastHeard;
+    current.phase = "asking"; current.cv = { voiced: 0, loud: 0 }; current.talk = 0; current.heard = false; current.quietSince = 0; current.more = false; current.lastHeard = "";
+    app.innerHTML = `
+      <div class="top"><button class="icon-btn" id="back">${t("home")}</button><h2>${free ? "📞 Chat with me" : exT("chat").name}</h2></div>
+      ${free ? "" : sessionStrip()}
+      ${repDots()}
+      <div class="card">
+        ${heard ? `<p class="heard"><small>Last answer, the phone heard:</small><br>“${esc(heard)}”</p>` : ""}
+        <div class="prompt ${main.length > 30 ? "long" : ""}" lang="${latin ? "en" : it.lang}" dir="${dir}">${esc(main)}</div>
+        ${(S.script === "both" && it.sound) || meaning ? `<p class="prompt-sub" dir="ltr">${S.script === "both" && it.sound ? `<b>${esc(it.sound)}</b>` : ""}${meaning ? `<span>${esc(meaning)}</span>` : ""}</p>` : ""}
+        <p class="goal" id="ch-status">📞 Listen to the question…</p>
+        <div class="timer" id="ch-talk">0<small>s talking</small></div>
+        <div id="meterbox">${meterHTML()}</div>
+        <button class="btn btn-teal btn-big" id="act">${i + 1 < current.total ? "I'm done, next question ›" : free ? "I'm done, finish the chat" : `Done! ${nextStepLabel()}`}</button>
+        <button class="btn btn-ghost" id="ch-again">🔊 Ask me again</button>
+      </div>
+      <p class="muted" style="text-align:center">${esc(exT("chat").tip)}</p>`;
+    if (!free) centerStrip();
+    app.querySelector("#back").onclick = home;
+    const ask = () => { current.phase = "asking"; sayLine(it); };
+    app.querySelector("#ch-again").onclick = ask;
+    app.querySelector("#act").onclick = chatNext;
+    if (S.stt) { const item = recStart(it.lang, ""); current.recItem = item; }
+    ask();
+    const t0 = performance.now(); let lastTalkTick = 0;
+    current.lastT = performance.now();
+    timerId = setInterval(() => {
+      if (!current || !current.ex.chat) return stopTimer();
+      if (current.phase === "asking" && !coachTalking()) { current.phase = "chat"; current.lastT = performance.now(); setStatus(mic.state === "on" ? "🎙️ Your turn. Talk as long as you like." : "🎙️ Your turn. Talk, then tap when you are done."); current.answerStart = performance.now(); }
+      const tl = app.querySelector("#ch-talk");
+      if (current.phase === "chat") {
+        const secs = mic.state === "on" ? current.talk / 1000 : (performance.now() - current.answerStart) / 1000;
+        if (tl && Math.floor(secs) !== lastTalkTick) { lastTalkTick = Math.floor(secs); tl.innerHTML = `${lastTalkTick}<small>s talking</small>`; }
+        const waited = (performance.now() - current.answerStart) / 1000;
+        if (autoOn() && (waited > MAX_ANSWER + 30 || (mic.state !== "on" && waited > 45))) chatNext();
+      }
+      if (performance.now() - t0 > 15 * 60000) stopTimer();
+    }, 200);
+  }
+  function setStatus(x) { const el = app.querySelector("#ch-status"); if (el) el.textContent = x; }
+  // Says a line in the practice language when the phone has a voice for it, otherwise in English.
+  function sayLine(it) {
+    const tag = LANGS[it.lang] && LANGS[it.lang].tts;
+    if (it.lang === "en" || !it.meaning) return speak(it.text);
+    if (voiceFor(tag)) speak(it.text, tag); else speak(it.meaning);
+  }
+  function chatAuto(v) {
+    const now = performance.now(), dt = Math.min(200, now - (current.lastT || now)); current.lastT = now;
+    if (coachTalking() || !autoOn()) return;
+    if (v > 0.15) { current.talk += dt; current.heard = true; current.quietSince = 0; return; }
+    if (!current.heard) return;
+    if (!current.quietSince) current.quietSince = now;
+    if (now - current.quietSince < 3000) return;
+    if (current.talk < 10000 && !current.more) {
+      current.more = true; current.heard = false; current.quietSince = 0;
+      const lang = CHAT[current.items[current.i].lang] ? current.items[current.i].lang : "en";
+      const [text, sound, meaning] = CHAT[lang].more.split("|");
+      setStatus("😊 " + (lang === "en" ? text : meaning));
+      sayLine({ text, sound, meaning, lang });
+      return;
+    }
+    if (current.talk / 1000 >= MAX_ANSWER || now - current.quietSince >= 3000) chatNext();
+  }
+  function chatNext() {
+    if (!current || !current.ex.chat || current.phase === "next") return;
+    current.phase = "next"; stopTimer();
+    const c = chatDay(); c.q++; c.talk += Math.round(current.talk / 1000); c.v += current.cv.voiced; c.l += current.cv.loud; save();
+    const item = current.recItem;
+    recStop((x) => { if (x && current && current.ex.chat) current.lastHeard = x.text.trim(); });
+    track("chat-answer");
+    // Wait a moment for the speech-to-text result, then ask the next question.
+    setTimeout(() => {
+      if (!current || !current.ex.chat) return;
+      current.i++;
+      if (current.i < current.total) return chatRep();
+      completeStep();
+    }, item ? 1300 : 400);
+  }
+  function chatDone() {
+    const c = chatDay();
+    current = null;
+    app.innerHTML = `
+      <div class="card" style="text-align:center">
+        <div class="celebrate" aria-hidden="true">📞</div>
+        <h1>Lovely chat!</h1>
+        <p>You talked for about ${Math.max(1, Math.round(c.talk / 60))} minute${Math.round(c.talk / 60) > 1 ? "s" : ""} today.</p>
+        <p class="muted">Talking with friends and family is great practice too. Use your big, loud voice on the phone.</p>
+      </div>
+      <button class="btn btn-teal btn-big open-chat">📞 Chat some more</button>
+      ${shareBtn()}
+      <button class="btn btn-ghost" id="home">${t("backHome")}</button>`;
+    speak("Lovely chat! Thank you for talking with me.");
+    app.querySelector("#home").onclick = home;
   }
   function promptAuto(v) {
     if (coachTalking()) return;
@@ -2291,6 +2594,7 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
 
   // Word and phrase exercises: next item, then straight on to the next exercise.
   function nextRep() {
+    recStop(scoreItem);
     current.i++;
     if (current.i < current.total) return rep();
     completeStep();
@@ -2327,6 +2631,7 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
         <label for="s-name">${t("nameLabel")}<input id="s-name" value="${esc(S.name)}"></label>
         <label class="check-row" for="s-coach"><input type="checkbox" id="s-coach"> Spoken encouragement and coach tips, in your practice language when this phone has a voice for it (worked out on this phone)</label>
         ${COACH_URL ? `<label class="check-row" for="s-ai"><input type="checkbox" id="s-ai"> Optional: AI-written encouragement (needs internet). Sends only your practice language, voice or movement, and how loud the round was. No name, recording or health details.</label>` : ""}
+        ${SR ? `<label class="check-row" for="s-stt"><input type="checkbox" id="s-stt"> Optional clarity check: use this phone's speech-to-text to see how many words of each phrase it understood, and show what it heard in phone chat. Your voice is sent to Google or Apple (whoever runs this phone's speech service) to turn it into words. The app keeps only a score on this phone. Off unless you tick it.</label>` : ""}
         <label for="s-movemode">Move routine
           <select id="s-movemode">
             <option value="stand">🧍 Standing (holding a chair)</option>
@@ -2394,6 +2699,7 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
     app.querySelector("#s-rounds").value = String(S.moveRounds || 0);
     app.querySelector("#s-coach").checked = S.coach !== false;
     if (app.querySelector("#s-ai")) app.querySelector("#s-ai").checked = S.aiCheer === true;
+    if (app.querySelector("#s-stt")) app.querySelector("#s-stt").checked = S.stt === true;
     wireReminder(); wireBackup();
     app.querySelector("#s-recheck").onclick = () => { S.tab = "move"; moveCheck(); };
     app.querySelector("#s-phrases").value = S.phraseMode;
@@ -2408,6 +2714,7 @@ input[type="checkbox"] { width: 28px; height: 28px; flex: none; accent-color: va
       S.script = app.querySelector("#s-script").value;
       S.condition = app.querySelector("#s-cond").value; buildPlan();
       S.coach = app.querySelector("#s-coach").checked;
+      if (app.querySelector("#s-stt")) { const on = app.querySelector("#s-stt").checked; if (on && !S.stt) track("stt-on"); S.stt = on; }
       if (app.querySelector("#s-ai")) { const on = app.querySelector("#s-ai").checked; if (on && !S.aiCheer) track("ai-cheer-on"); S.aiCheer = on; }
       S.moveRounds = +app.querySelector("#s-rounds").value || 0;
       const mode = fallRisk() ? "seat" : app.querySelector("#s-movemode").value;
